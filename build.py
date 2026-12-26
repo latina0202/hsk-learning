@@ -19,6 +19,7 @@ def sub(a, b):
 packs = f'\nwindow.HSK_PACKS = {dump(sys.argv[1])};' if len(sys.argv) > 2 else ''
 sub('<link rel="stylesheet" href="app.css">', '<style>\n' + read('app.css') + '</style>')
 sub('<script src="content.js"></script>', f'<script>window.HSK_WORDS = {dump(d / "words.json")};{packs}</script>\n<script>\n' + js(read('content.js')) + '</script>')
+sub('<script src="art.js"></script>', '<script>\n' + js(read('art.js')) + '</script>')
 sub('<script src="app.js"></script>', '<script>\n' + js(read('app.js')) + '</script>')
 out = pathlib.Path(sys.argv[2]) if packs else d / 'hsk3-standalone.html'
 out.write_text(h, encoding='utf-8'); print(out.name, len(h.encode()) // 1024, 'KB')

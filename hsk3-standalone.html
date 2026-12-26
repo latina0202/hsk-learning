@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>HSK 1 to 3</title>
-<meta name="claude:search" content="Study app for HSK 1, 2 and 3 Chinese. Each level has vocab flashcards, grammar, use case dialogues and homework. A summary page shows a daily check-in, the days left to the test and progress by level. White page with black and teal tiles.">
+<meta name="claude:search" content="Study app for HSK 1, 2 and 3 Chinese. Each level has vocab flashcards, grammar, use case dialogues and homework. A summary page shows a daily check-in, the days left to the test and progress by level. White page with an illustrated mountain climb, picture cards and black and teal tiles.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,6 +74,13 @@ a.tile:hover { border-color:var(--chip); }
 .bar { display:block; height:6px; border-radius:3px; background:var(--l2); overflow:hidden; } .bar i { display:block; height:100%; background:var(--chip); }
 .foot { margin-top:22px; } .foot+.foot { margin-top:6px; } .foot button { font:inherit; color:var(--ink); background:none; border:0; text-decoration:underline; cursor:pointer; padding:10px 6px; }
 
+/* pictures */
+.hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); align-items:end; background:#CFE8E1; color:#111614; border-radius:24px; overflow:hidden; margin-bottom:14px; } .hero>div { padding:28px; align-self:center; } .hero h1 { font-size:clamp(38px,5.4vw,56px); } .hero p { margin-top:12px; font-size:17px; } .hero svg { display:block; width:100%; }
+.cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .card { position:relative; display:flex; flex-direction:column; text-align:left; padding:0; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:24px; overflow:hidden; cursor:pointer; } .card:hover { border-color:var(--chip); } .card svg,.stage svg { display:block; width:100%; aspect-ratio:16/9; } .card>span:first-of-type { padding:16px 22px 20px; } .card b { font-size:19px; font-weight:600; } .card .small { display:block; } .card .ok { position:absolute; top:14px; right:14px; background:#fff; color:#1F6F6B; border-radius:999px; padding:5px 13px; }
+.stage { border-radius:18px; overflow:hidden; margin:12px 0 8px; } .stage svg { aspect-ratio:16/7; }
+.pic { font-size:68px; line-height:1.1; } .tones { display:flex; gap:10px; color:var(--chip); } .tones svg { width:38px; height:38px; } .mean { display:flex; align-items:center; gap:12px; } .mean em { font-style:normal; font-size:26px; line-height:1; width:32px; flex:none; order:2; margin-left:auto; }
+.opts.pics { grid-template-columns:repeat(3,minmax(0,1fr)); } .opts.pics button { padding:6px; display:grid; place-items:center; background:#fff; } .opts.pics img { width:100%; height:130px; object-fit:contain; } .opts.pics .yes { border:4px solid #1F6F6B; padding:3px; } .opts.pics .no { border:4px solid var(--bad); padding:3px; } .why { white-space:pre-wrap; }
+
 /* lists */
 .rail { background:var(--card); border:1px solid var(--line); border-radius:24px; overflow:hidden; }
 .r+.r { border-top:1px solid var(--line); }
@@ -102,6 +109,7 @@ input,textarea { font:16px/1.4 inherit; font-family:inherit; color:var(--ink); b
 #toast { position:fixed; inset:auto auto 28px 50%; border:0; margin:0; display:block; transform:translate(-50%,20px); background:var(--ink); color:var(--l0); padding:12px 20px; border-radius:20px; font-size:15px; opacity:0; pointer-events:none; transition:.2s; max-width:calc(100% - 32px); } #toast.on { opacity:1; transform:translate(-50%,0); }
 
 @media (max-width:760px) {
+  .hero { grid-template-columns:1fr; } .hero>div { padding:22px 22px 6px; } .card>span:first-of-type { padding:12px 14px 16px; } .card b { font-size:16px; } .cards { gap:10px; } .opts.pics { grid-template-columns:repeat(2,minmax(0,1fr)); } .opts.pics img { height:104px; }
   main { padding:92px 14px 48px; } .tile,.s5,.s7 { grid-column:1/-1; padding:22px; } .brand { display:none; }
   .nav { top:10px; } #tabs { flex:1; justify-content:space-between; } #tabs a { padding:10px 9px; font-size:14px; } .nav .btn { padding:8px 11px; }
   .parts { width:100%; justify-content:space-between; } .parts a { padding:9px 10px; font-size:14px; }
@@ -377,6 +385,56 @@ const THEMES = { 1: 'People and daily life', 2: 'Getting around', 3: 'Shopping, 
 const UNITS = { 1: [12, 13, 14, 15, 16], 2: [1, 2, 3], 3: [4, 5, 6, 7, 8, 9, 10, 11] };
 </script>
 <script>
+/* All drawings are made here in code, so the app stays one small file and every scene shares one palette. */
+const ART = (() => {
+  const T = '#1F6F6B', M = '#8FD3C4', K = '#15201D', W = '#FFFFFF', C = '#EE7552', Y = '#F2B84B', S = '#F3CFB3', B = '#7FB2D9';
+  const r = (x, y, w, h, f, q = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${q}"/>`;
+  const c = (x, y, q, f) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
+  const p = (d, f, s = '', w = 0) => `<path d="${d}" fill="${f}"${s ? ` stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"` : ''}/>`;
+  const t = (x, y, s, v, f = K, a = 'middle') => `<text x="${x}" y="${y}" font-size="${s}" font-weight="500" fill="${f}" text-anchor="${a}">${v}</text>`;
+  /* a person from the waist up: x is the middle, y the bottom */
+  const who = (x, y, top, { long = false, hair = K, arm = '', z = 1, back = false } = {}) => `<g transform="translate(${x} ${y}) scale(${z})">${long ? p('M-24-86Q-26-122 0-122T24-86V-58H-24Z', hair) : ''}${arm ? p(arm, 'none', top, 13) : ''}${p('M-36 0V-22Q-36-54 0-54T36-22V0Z', top)}${r(-7, -66, 14, 18, S, 6)}${c(0, -86, 21, S)}${long ? p('M-22-84Q-24-110 0-110T22-84Q12-98-4-98T-22-84Z', hair) : p('M-22-86Q-24-112 0-112T22-86Q18-98 6-98T-22-86Z', hair)}${back ? c(0, -90, 21, hair) : c(-7, -84, 2.2, K) + c(7, -84, 2.2, K) + p('M-6-76Q0-71 6-76', 'none', K, 2)}</g>`;
+  const say = (x, y, w, v, left = true) => r(x, y, w, 36, W, 18) + p(left ? `M${x + 18} ${y + 30}l-6 16 20-12Z` : `M${x + w - 18} ${y + 30}l6 16-20-12Z`, W) + t(x + w / 2, y + 25, 19, v);
+  const tree = (x, y, z = 1) => `<g transform="translate(${x} ${y}) scale(${z})">${r(-3, -24, 6, 24, K)}${c(0, -40, 22, T)}${c(12, -30, 14, T)}</g>`;
+  const scene = (bg, body) => `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="320" height="180" fill="${bg}"/>${body}</svg>`;
+  const cup = (x, y, f) => r(x, y, 26, 24, f, 5) + p(`M${x + 26} ${y + 6}q10 0 10 7t-10 7`, 'none', f, 4);
+  const steam = (x, y) => p(`M${x} ${y}q-7-8 0-16t0-16`, 'none', W, 4);
+  const SCENES = {
+    u11: scene('#CFE8E1', c(160, 190, 110, '#B9DCD2') + who(98, 180, C, { long: true, arm: 'M-28-28Q-50-46-46-70' }) + who(222, 180, T, { arm: 'M28-28Q50-46 46-70' }) + say(112, 14, 74, '你好')),
+    u12: scene('#FBE6C4', who(160, 146, T, { z: .8 }) + r(52, 34, 8, 146, K) + r(260, 34, 8, 146, K) + [0, 1, 2, 3, 4, 5, 6].map(i => p(`M${40 + i * 34.3} 14h34.3v26a17.1 17.1 0 0 1-34.3 0Z`, i % 2 ? W : C)).join('') + r(44, 128, 232, 52, '#B9794A', 6) + [0, 1, 2, 3, 4].map(i => c(72 + i * 22, 122, 12, i % 2 ? '#D9523A' : C)).join('') + [0, 1, 2, 3].map(i => c(192 + i * 22, 122, 12, Y)).join('') + r(126, 140, 68, 28, W, 6) + t(160, 161, 18, '五块')),
+    u13: scene('#F7D3C4', r(0, 146, 320, 34, '#B9794A') + steam(130, 62) + steam(158, 54) + steam(186, 62) + p('M86 84H230Q226 150 180 150H136Q90 150 86 84Z', T) + r(80, 78, 156, 12, W, 6) + p('M100 80q8-14 16 0t16 0 16 0 16 0 16 0 16 0 16 0', 'none', Y, 7) + p('M196 78L262 26M206 80L276 38', 'none', K, 5) + cup(262, 124, W) + r(20, 140, 48, 8, W, 4)),
+    u14: scene('#CDE0EE', [[14, 60], [62, 90], [118, 50], [176, 78], [232, 58], [276, 96]].map(([x, h], i) => r(x, 140 - h, 40, h, i % 2 ? '#A9C6DC' : '#B9D2E4')).join('') + r(0, 138, 320, 42, '#4A5652') + [10, 90, 170, 250].map(x => r(x, 162, 44, 5, W, 2)).join('') + p('M66 142V118Q66 108 78 106L104 82Q110 76 120 76H190Q200 76 207 84L226 106H244Q256 108 256 120V142Z', Y) + p('M112 104L124 88H154V104ZM162 88H190L206 104H162Z', '#DCEEF5') + r(134, 60, 58, 18, W, 5) + t(163, 74, 13, '出租车') + [104, 216].map(x => c(x, 142, 18, K) + c(x, 142, 7, W)).join('')),
+    u21: scene('#D5EBCF', p('M0 180Q90 120 160 132T320 108V180Z', '#B4D9AE') + tree(276, 128, 1.2) + tree(34, 158) + r(166, 34, 8, 122, K) + p('M174 44H246L262 60 246 76H174Z', T) + t(212, 66, 18, '地铁站', W) + p('M166 84H104L88 98 104 112H166Z', W) + t(134, 104, 17, '公园') + who(100, 184, C, { z: .72, long: true })),
+    u22: scene('#DCEBEA', r(226, 18, 62, 62, W, 12) + r(251, 28, 12, 42, C) + r(236, 43, 42, 12, C) + who(108, 180, B, { arm: 'M28-28Q48-60 24-92', long: true }) + who(216, 180, W) + p('M206 130q0 26 10 26t10-26', 'none', T, 4) + c(216, 160, 6, T)),
+    u23: scene('#22302C', r(44, 18, 232, 88, W, 4) + p('M44 106L150 40 206 106Z', M) + c(226, 46, 13, Y) + [0, 1, 2, 3, 4, 5].map(i => r(18 + i * 50, 148, 40, 40, C, 10)).join('') + who(120, 192, T, { z: .8, back: true }) + who(196, 192, Y, { z: .8, long: true, back: true })),
+    u24: scene('#EADFF0', r(36, 34, 248, 7, K, 3) + r(44, 34, 6, 146, K) + r(270, 34, 6, 146, K) + [[74, K], [142, W], [210, T]].map(([x, f]) => p(`M${x + 18} 40v14`, 'none', K, 3) + p(`M${x} 54H${x + 40}L${x + 46} 146H${x + 26}L${x + 20} 84 ${x + 14} 146H${x - 6}Z`, f)).join('') + p('M250 70l24 10-10 26-24-10Z', Y) + t(257, 94, 12, '200')),
+    d0: scene('#F6DFC0', r(0, 130, 320, 50, '#A8683C') + `<ellipse cx="152" cy="120" rx="92" ry="24" fill="${W}"/>` + p('M88 116Q120 84 172 112L206 94Q200 116 206 138L172 122Q120 146 88 116Z', C) + c(108, 112, 4, K) + p('M134 104q8 12 0 26M152 104q8 12 0 26', 'none', W, 3) + cup(28, 104, M) + r(258, 62, 24, 70, '#4C8B4A', 6) + r(264, 38, 12, 28, '#4C8B4A', 3) + r(258, 88, 24, 22, W) + p('M34 20h54v64H34Z', T) + t(61, 58, 19, '菜单', W)),
+    u32: scene('#D9D6EC', r(196, 26, 92, 60, W, 8) + t(242, 64, 26, '502', T) + who(120, 134, K, { z: .95 }) + r(20, 128, 200, 52, '#B9794A', 6) + p('M62 124a18 18 0 0 1 36 0Z', Y) + c(80, 104, 4, K) + r(240, 108, 54, 64, C, 8) + r(256, 92, 22, 18, 'none') + p('M256 108V92H278V108', 'none', K, 5) + r(252, 108, 5, 64, '#C9583A') + r(277, 108, 5, 64, '#C9583A')),
+    u33: scene('#CFE3DD', p('M36 60L112 22 188 60Z', T) + r(44, 60, 136, 10, W) + [54, 86, 118, 150].map(x => r(x, 72, 16, 64, W)).join('') + r(36, 136, 152, 14, T) + t(112, 53, 18, '银行', W) + `<g transform="rotate(-10 236 110)">${r(178, 78, 116, 72, C, 10)}${r(178, 94, 116, 14, K)}${r(190, 120, 50, 10, W, 4)}</g>`),
+    u34: scene('#F9DDBE', c(252, 48, 24, C) + p('M-10 180L92 52 176 180Z', M) + p('M92 52L70 80 88 88 104 78 114 84Z', W) + p('M110 180L222 82 340 180Z', T) + p('M0 180Q160 150 320 170V180Z', '#4C8B7C') + [[178, C, false], [226, Y, true]].map(([x, f, l]) => who(x, 172, f, { z: .5, long: l }) + p(`M${x - 8} 170v10M${x + 8} 170v10`, 'none', K, 5)).join(''))
+  };
+  const other = scene('#CFE8E1', c(160, 190, 110, '#B9DCD2') + who(110, 180, T) + who(212, 180, Y, { long: true }) + say(84, 14, 62, '…') + say(180, 14, 62, '？', false));
+
+  /* The climb: three peaks, one per level. The walker stands where her progress is. */
+  const PATH = [[18, 214], [80, 196], [132, 150], [186, 172], [236, 160], [298, 104], [352, 142], [404, 128], [486, 40]], ENDS = [2, 5, 8];
+  function climb(levels) {
+    const at = (() => { for (let l = 0; l < 3; l++) if (levels[l] < 100) { const a = l ? ENDS[l - 1] : 0, seg = PATH.slice(a, ENDS[l] + 1), d = seg.slice(1).map((q, i) => Math.hypot(q[0] - seg[i][0], q[1] - seg[i][1])); let left = d.reduce((x, y) => x + y) * levels[l] / 100; for (let i = 0; i < d.length; i++) { if (left <= d[i]) { const k = left / d[i]; return { i: a + i, x: seg[i][0] + (seg[i + 1][0] - seg[i][0]) * k, y: seg[i][1] + (seg[i + 1][1] - seg[i][1]) * k }; } left -= d[i]; } } return { i: 7, x: 486, y: 40 }; })();
+    const line = a => 'M' + a.map(q => q.map(n => n.toFixed(1)).join(' ')).join('L');
+    return `<svg viewBox="0 0 540 240" role="img" aria-label="Progress: HSK 1 ${levels[0]}%, HSK 2 ${levels[1]}%, HSK 3 ${levels[2]}%">${c(96, 58, 24, Y)}${p('M190 62q0-14 14-14 4-12 18-8 12 0 12 12 12 0 12 10Z', W)}${p('M344 40q0-10 10-10 4-10 14-6 10 0 10 8 8 0 8 8Z', W)}
+      ${p('M320 240L486 40 560 140V240Z', '#5FA79B')}${p('M486 40L454 78 474 74 488 90 504 72 516 80Z', W)}${p('M160 240L298 104 430 240Z', '#3C8A81')}${p('M298 104L276 126 292 124 302 134 320 126Z', W)}${p('M-4 240L18 216 132 150 262 240Z', T)}${tree(30, 238, .7)}${tree(212, 238, .8)}${tree(396, 238, .75)}${p('M0 240Q120 220 270 230T540 224V240Z', K)}
+      ${p(line(PATH), 'none', W, 3).replace('/>', ' stroke-dasharray="1 9"/>')}${p(line([...PATH.slice(0, at.i + 1), [at.x, at.y]]), 'none', Y, 5)}
+      ${ENDS.map((e, l) => { const [x, y] = PATH[e], on = levels[l] >= 100; return p(`M${x} ${y}V${y - 36}`, 'none', K, 3) + p(`M${x} ${y - 36}h36l-8 9 8 9h-36Z`, on ? C : W) + t(x + 15, y - 22.5, 11, 'HSK ' + (l + 1), on ? W : K); }).join('')}
+      ${c(at.x, at.y - 4, 9, C)}${c(at.x, at.y - 4, 3.5, W)}</svg>`;
+  }
+  /* tone contours, drawn left to right on a five-step pitch scale */
+  const MARKS = ['āēīōūǖ', 'áéíóúǘ', 'ǎěǐǒǔǚ', 'àèìòùǜ'], SHAPE = ['M4 8H36', 'M4 25L36 7', 'M4 18Q12 32 19 31T36 14', 'M4 7L36 32'], NAME = ['high', 'rising', 'dipping', 'falling'];
+  const tones = py => { const s = py.split(/[\s'’]+/).filter(x => /[a-zü\u00c0-\u01dc]/i.test(x)).slice(0, 6), n = s.map(x => MARKS.findIndex(m => [...x].some(ch => m.includes(ch)))); return s.length ? `<div class="tones" role="img" aria-label="Tones: ${n.map(i => NAME[i] || 'light').join(', ')}">${n.map(i => `<svg viewBox="0 0 40 40">${p('M0 20H40', 'none', 'currentColor', .6).replace('/>', ' opacity=".25"/>')}${i < 0 ? c(20, 20, 4, 'currentColor') : p(SHAPE[i], 'none', 'currentColor', 4)}</svg>`).join('')}</div>` : ''; };
+  /* pictures for words you can see; abstract words have none on purpose */
+  const PIC = new Map(`爱❤️ 吃🍽️ 找🔍 车🚗 听👂 手✋ 孩子🧒 钱💰 买🛍️ 世界🌍 朋友🧑‍🤝‍🧑 头🗣️ 水💧 写✍️ 电话☎️ 笑😄 女人👩 男人👨 男👨 女👩 站🧍 路🛣️ 门🚪 喝🥤 学校🏫 坐🪑 花🌸 睡😴 球⚽ 妈妈👩 跑🏃 书📖 五5️⃣ 三3️⃣ 二2️⃣ 四4️⃣ 六6️⃣ 七7️⃣ 八8️⃣ 九9️⃣ 十🔟 一1️⃣ 百💯 城市🏙️ 游戏🎮 面🍜 马🐴 医院🏥 狗🐶 脸🙂 快乐😊 学生🧑‍🎓 米🍚 儿子👦 开心😄 卡💳 药💊 歌🎵 中国🇨🇳 店🏪 音乐🎶 包👜 照片🖼️ 银行🏦 楼🏢 电视📺 飞🕊️ 酒🍶 学习📚 老师🧑‍🏫 新闻📰 唱🎤 大学🎓 眼睛👀 医生🧑‍⚕️ 手机📱 女儿👧 说话💬 汽车🚙 哭😭 怕😨 爸爸👨 字🈶 高兴😀 会议👥 热🥵 睡觉😴 电脑💻 健康💪 票🎫 床🛏️ 结婚💍 读📖 脚🦶 冷🥶 房子🏠 山⛰️ 海🌊 嘴👄 飞机✈️ 跳🤸 画🎨 表演🎭 运动🏅 牛🐮 猫🐱 风🌬️ 照📸 鱼🐟 累😩 肉🥩 腿🦵 笔🖊️ 鞋👞 洗🧼 养🪴 船🚢 鸡🐔 房间🛋️ 动物🐾 菜🥬 衣服👕 树🌳 生日🎂 头发💇 鸟🐦 礼物🎁 天气🌤️ 酒店🏨 咖啡☕ 考试📝 司机🧑‍✈️ 茶🍵 雨🌧️ 雪❄️ 灯💡 太阳☀️ 爬🧗 冰🧊 糖🍬 生气😠 公园🏞️ 游🏊 骑🚴 报纸📰 河🏞️ 机场🛫 踢🦵 体育🏅 草🌿 牙🦷 旅游🧳 足球⚽ 苹果🍎 羊🐑 作业📝 啤酒🍺 起床⏰ 蛋糕🍰 开车🚗 出租车🚕 难过😢 火车🚆 奶奶👵 爷爷👴 碗🥣 夏天🏖️ 牛奶🥛 地铁🚇 刷🪥 练习✏️ 水果🍇 读书📖 冬天⛄ 自行车🚲 相机📷 耳朵👂 饮料🧃 商店🏪 鸡蛋🥚 洗澡🛀 地图🗺️ 篮球🏀 感冒🤧 游泳🏊 锻炼🏋️ 裤子👖 拍照📸 晚饭🍲 沙发🛋️ 图书馆📚 电梯🛗 跳舞💃 笔记本📓 信用卡💳 邮件✉️ 饭店🍽️ 商场🏬 面包🍞 屋子🏠 生病🤒 超市🛒 着急😰 椅子🪑 走路🚶 扫🧹 行李🧳 衬衫👔 教室🏫 楼梯🪜 机票🎫 网球🎾 裙子👗 香蕉🍌 做饭🍳 下雨🌧️ 大衣🧥 发烧🤒 箱子📦 伞☂️ 杯子🥛 手表⌚ 打扫🧹 早饭🥐 护照🛂 书店📚 耳机🎧 跑步🏃 春天🌷 秋天🍁 大熊猫🐼 月亮🌙 西瓜🍉 铅笔✏️ 短裤🩳 洗手间🚻 卫生间🚻 米饭🍚 筷子🥢 饺子🥟 书包🎒 牙刷🪥 勺子🥄 方便面🍜 红茶🍵 绿茶🍵 奶茶🧋 高铁🚄 公交车🚌 面条儿🍜 词典📕 字典📕 课本📘 羽毛球🏸 电影🎬 电影院🎦 动物园🦁 叔叔👨 阿姨👩 盘子🍽️ 邮箱📮 运动员🏃 开花🌼 草地🌱 药店💊`.split(/\s+/).map(x => { const m = x.match(/^(\p{Script=Han}+)(.+)$/u); return [m[1], m[2]]; }));
+  return { scene: id => SCENES[id] || other, climb, tones, pic: h => PIC.get(h) || '', PIC, SCENES };
+})();
+</script>
+<script>
 {
 'use strict';
 /* ---------- helpers ---------- */
@@ -519,6 +577,9 @@ const span = c => c[1] < 1 ? 'soon' : c[1] < 30 ? plural(c[1], 'day') : plural(M
 let voice = null;
 const findVoice = () => { const v = window.speechSynthesis?.getVoices?.() || []; voice = v.find(x => /^zh[-_]CN/i.test(x.lang)) || v.find(x => /^(zh|cmn)/i.test(x.lang) && !/HK|yue/i.test(x.lang)) || null; };
 findVoice(); window.speechSynthesis?.addEventListener?.('voiceschanged', findVoice);
+/* a real recording when the page has one, otherwise the voice reads the same text */
+const player = new Audio();
+function playClip(src, text) { window.speechSynthesis?.cancel?.(); player.src = src; player.play().catch(e => { if (e.name !== 'AbortError') speak(text); }); }
 const canHear = () => voice || tts;
 function speak(t) {
   if (!voice && tts) return tts.speak(t, { language: 'zh', rate: .85 }).catch(e => { if (e?.code === 'not_granted') tts = null; });
@@ -530,7 +591,7 @@ function speak(t) {
 const bar = (a, b) => `<span class="bar"><i style="width:${b ? a / b * 100 : 0}%"></i></span>`;
 function summary() {
   const t = today(), left = fromIso(S.set.exam) - t, n = streak(), on = active(t), mon = t - wd(t), s = nextStep();
-  return `<div class="head"><h1>${S.set.name ? `Hi, ${esc(S.set.name)}` : 'Your progress'}</h1></div>
+  return `<section class="hero"><div><h1>${S.set.name ? `Hi, ${esc(S.set.name)}` : 'Your climb'}</h1><p>${[1, 2, 3].every(l => percent(l) >= 100) ? 'You reached the top of HSK 3.' : `Next flag: HSK ${[1, 2, 3].find(l => percent(l) < 100)}`}</p></div>${ART.climb([1, 2, 3].map(percent))}</section>
   <div class="bento">
     <section class="tile s7 dark"><span class="k">Daily check-in</span><h2>${n ? plural(n, 'day') + ' in a row' : 'Start your streak'}</h2>
       <ol class="week">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => `<li class="${active(mon + i) ? 'on' : ''} ${mon + i === t ? 'now' : ''}" aria-label="${iso(mon + i)}${active(mon + i) ? ', checked in' : ''}">${x}</li>`).join('')}</ol>
@@ -549,15 +610,15 @@ const tick = '<span class="ok">Done</span>';
 const PAGE = {
   vocab: d => d.units.map(u => { const a = u.words.filter(w => learned(w[0])).length, b = u.words.length;
     return row('v' + level + u.id, u.title, `${a} of ${plural(b, 'word')}`, bar(a, b), () => `<div class="row">${a < b ? btn('learn', level + '/' + u.id, `Learn ${Math.min(10, b - a)} words`) : ''}${btn('homework', level + '/' + u.id, a < b ? 'I know these, test me' : 'Test me', 'ghost')}</div>
-      <div class="words">${u.words.map(w => `<div>${say(w[0])}<span><b lang="zh">${esc(w[0])}</b> <span class="small">${esc(w[1])}</span></span><span>${esc(w[3])}<small>${esc(w[2])}</small></span><i class="${learned(w[0]) ? 'on' : ''}" title="${learned(w[0]) ? 'Learned' : 'Not learned yet'}"></i></div>`).join('')}</div>`); }).join(''),
+      <div class="words">${u.words.map(w => `<div>${say(w[0])}<span><b lang="zh">${esc(w[0])}</b> <span class="small">${esc(w[1])}</span></span><span class="mean">${ART.pic(w[0]) ? `<em aria-hidden="true">${ART.pic(w[0])}</em>` : ''}<span>${esc(w[3])}<small>${esc(w[2])}</small></span></span><i class="${learned(w[0]) ? 'on' : ''}" title="${learned(w[0]) ? 'Learned' : 'Not learned yet'}"></i></div>`).join('')}</div>`); }).join(''),
   grammar: d => d.grammar.map((g, i, a) => (g.c === a[i - 1]?.c && i ? '' : `<h2 class="gh">${esc(g.c || 'Added by you')}</h2>`) + row('g' + g.t, g.t, esc(g.pat), isDone('g:' + g.t) ? tick : '<span></span>', () => `<p>${esc(g.use)}</p><div class="line">${say(g.zh)}<div><p class="zh" lang="zh">${esc(g.zh)}</p><p class="small">${esc(g.py)}<br>${esc(g.en)}</p></div></div><div>${btn('gtest', g.t, g.q ? 'Try one question' : 'Mark as learned')}</div>`)).join(''),
-  use: d => d.use.map(x => row('', x.title, esc(x.goal || plural(x.lines.length, 'line')), (isDone('x:' + x.id) ? tick : '') + btn('ex', x.id, 'Open', 'ghost'))).join(''),
-  home: d => d.home.map(x => row('', x.title, { read: 'Reading', order: 'Writing', test: plural(x.qs.length, 'question') }[x.kind], (isDone('x:' + x.id) ? tick : '') + btn('ex', x.id, 'Open', 'ghost'))).join('')
+  use: d => d.use.map(x => `<button class="card" data-act="ex" data-k="${esc(x.id)}">${ART.scene(x.id)}<span><b lang="zh-Hans">${esc(x.title)}</b><span class="small">${esc(x.goal || plural(x.lines.length, 'line'))}</span></span>${isDone('x:' + x.id) ? tick : ''}</button>`).join(''),
+  home: d => d.home.map(x => row('', x.title, { read: 'Reading', order: 'Writing', test: x.info ? esc(x.info) : plural(x.qs.length, 'question') }[x.kind], (isDone('x:' + x.id) ? tick : '') + btn('ex', x.id, 'Open', 'ghost'))).join('')
     + d.units.map(u => row('', u.title, `Words, ${plural(Math.min(12, u.words.length), 'question')}`, (isDone('w:' + u.id) ? tick : '') + btn('homework', level + '/' + u.id, 'Open', 'ghost'))).join('')
 };
 const levelPage = () => `<div class="head lvh"><h1>HSK ${level}</h1><button class="btn ghost sm" data-act="add">Add material</button></div>
   <nav class="parts" aria-label="HSK ${level} sections">${PARTS.map(([p, name]) => `<a href="#${level}-${p}" ${p === part ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
-  <div class="rail">${PAGE[part](D[level])}</div>`;
+  <div class="${part === 'use' ? 'cards' : 'rail'}">${PAGE[part](D[level])}</div>`;
 function render() {
   build(); $('#main').innerHTML = view === 'summary' ? summary() : levelPage();
   document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.v === (view === 'summary' ? 's' : String(level))) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -581,7 +642,7 @@ function cards(q) { R = { mode: 'cards', q, i: 0, n: new Set(q.map(w => w[0])).s
 function card() {
   if (R.i >= R.q.length) return finish('Well done', `${plural(R.n, 'word')} finished. They will come back for review.`);
   const w = R.q[R.i], fresh = !learned(w[0]) && !R.seen.has(w[0]), open = R.shown || fresh, c = S.cards[w[0]];
-  frame(R.i, R.q.length, `<div class="face"><div class="big ${w[0].length > 3 ? 'long' : ''}" lang="zh">${esc(w[0])}</div>${open ? `<div class="py">${esc(w[1])}</div><div class="en">${esc(w[3])}</div><p class="small">${esc(w[2])}</p>${say(w[0])}` : '<p class="small">Say it aloud, then check.</p>'}</div>
+  frame(R.i, R.q.length, `<div class="face">${open && ART.pic(w[0]) ? `<div class="pic" aria-hidden="true">${ART.pic(w[0])}</div>` : ''}<div class="big ${w[0].length > 3 ? 'long' : ''}" lang="zh">${esc(w[0])}</div>${open ? `<div class="py">${esc(w[1])}</div>${ART.tones(w[1])}<div class="en">${esc(w[3])}</div><p class="small">${esc(w[2])}</p>${say(w[0])}` : '<p class="small">Say it aloud, then check.</p>'}</div>
     ${open ? `<div class="grades">${['Again', 'Good', 'Easy'].map((g, i) => `<button class="btn ${i === 1 ? '' : 'ghost'}" data-act="grade" data-k="${i}">${g}<small>${span(next(c, i))}</small></button>`).join('')}</div>` : '<button class="btn full" data-act="show">Show answer</button>'}`);
   if (open && voice) speak(w[0]);
 }
@@ -609,14 +670,17 @@ function homework(k) {
   R = { mode: 'quiz', unit: u, qs, i: 0, right: 0, picked: null, missed: new Set() }; quiz();
 }
 const findEx = id => [1, 2, 3].flatMap(l => [...D[l].use, ...D[l].home]).find(x => x.id === id);
+/* long tests reopen where she stopped */
+const places = () => { try { return JSON.parse(localStorage.getItem(KEY + '-place')) || {}; } catch { return {}; } };
+const keepPlace = (id, v) => { try { const o = places(); if (v) o[id] = v; else delete o[id]; localStorage.setItem(KEY + '-place', JSON.stringify(o)); } catch { /* optional */ } };
 function openEx(id) {
   const x = findEx(id); if (!x) return;
   if (x.kind === 'order') { R = { mode: 'order', x, i: 0, right: 0 }; return order(); }
-  R = { mode: 'quiz', x, qs: x.qs || [], i: 0, right: 0, picked: null, text: x.kind !== 'use', help: false }; x.lines?.length ? lines() : quiz();
+  const at = places()[x.id]; R = { mode: 'quiz', x, qs: x.qs || [], i: at?.[0] || 0, right: at?.[1] || 0, picked: null, text: x.kind !== 'use', help: false }; x.lines?.length ? lines() : quiz();
 }
 function lines() {
   const x = R.x, own = R.text && x.lines.some(l => !l.py) ? glossary(x.lines.map(l => l.zh).join('')) : [];
-  show(`<div class="top"><button class="btn ghost sm" data-act="close">Close</button><span style="flex:1"></span>${x.kind === 'use' ? btn('text', '', R.text ? 'Hide text' : 'Show text', 'ghost') : ''}${x.lines.some(l => l.py || l.en) ? btn('help', '', R.help ? 'Hide help' : 'Pinyin and English', 'ghost') : ''}</div><h2 lang="zh-Hans">${esc(x.title)}</h2>
+  show(`<div class="top"><button class="btn ghost sm" data-act="close">Close</button><span style="flex:1"></span>${x.kind === 'use' ? btn('text', '', R.text ? 'Hide text' : 'Show text', 'ghost') : ''}${x.lines.some(l => l.py || l.en) ? btn('help', '', R.help ? 'Hide help' : 'Help', 'ghost') : ''}</div><h2 lang="zh-Hans">${esc(x.title)}</h2>${x.kind === 'use' ? `<div class="stage">${ART.scene(x.id)}</div>` : ''}
   ${x.lines.map(l => `<div class="line">${say(l.zh)}<div>${l.s ? `<span class="small">${esc(l.s)}</span>` : ''}<p class="zh" lang="zh">${R.text ? esc(l.zh) : '· · ·'}</p>${R.help ? `<p class="small">${esc(l.py)}<br>${esc(l.en)}</p>` : ''}</div></div>`).join('')}
   ${own.length ? `<h3>Words in this text</h3><p class="gl">${own.map(w => `<span><b lang="zh">${esc(w[0])}</b> ${esc(w[1])}, ${esc(w[3])}</span>`).join('')}</p>` : ''}
   <div class="row two">${x.kind === 'use' ? '<button class="btn ghost" data-act="speakrun">Say the lines</button>' : ''}<button class="btn" data-act="toq">${R.qs.length ? `Answer ${plural(R.qs.length, 'question')}` : 'Finish'}</button></div>`);
@@ -626,6 +690,7 @@ function glossary(t) {                                    // longest word first,
 }
 function quiz() {
   const n = R.qs.length;
+  if (R.x && n > 9 && R.picked === null) keepPlace(R.x.id, R.i && R.i < n ? [R.i, R.right] : null);
   if (R.i >= n) {
     const pass = !n || R.right / n >= .8, score = `${R.right} of ${n} right`; touch();
     if (R.g) { if (pass) markDone('g:' + R.g); return finish(pass ? 'Correct' : 'Not yet', pass ? 'This point is marked as learned.' : 'Read the example again, then try once more.'); }
@@ -638,10 +703,10 @@ function quiz() {
     return finish(n ? score : 'Finished', pass || R.x.kind !== 'test' ? 'Marked as done.' : 'You need 80% to mark this test as done.');
   }
   const q = R.qs[R.i], p = R.picked;
-  frame(R.i, n, `<div class="face">${q.audio ? `<button class="btn" data-say="${esc(q.audio)}">${SPK} Play</button>${canHear() ? '' : `<p class="zh" lang="zh">${esc(q.audio)}</p><p class="small">No Chinese voice here, so read it instead.</p>`}` : ''}${q.q ? (q.big ? `<div class="big ${q.q.length > 3 ? 'long' : ''}" lang="zh">${esc(q.q)}</div>` : `<h3 lang="zh-Hans">${esc(q.q)}</h3>`) : ''}
-  <div class="opts" lang="zh-Hans">${q.options.map((o, i) => `<button data-act="pick" data-k="${i}" ${p === null ? '' : 'disabled'} class="${p === null ? '' : i === q.answer ? 'yes' : i === p ? 'no' : ''}">${esc(o)}</button>`).join('')}</div>${p === null ? '' : `<p><b>${p === q.answer ? 'Correct.' : 'Not quite.'}</b> <span lang="zh-Hans">${esc(q.why)}</span></p>`}</div>
+  frame(R.i, n, `<div class="face">${q.audio ? `<button class="btn" data-say="${esc(q.audio)}" ${q.aud ? `data-aud="${esc(q.aud)}"` : ''}>${SPK} Play</button>${q.aud || canHear() ? '' : `<p class="zh" lang="zh">${esc(q.audio)}</p><p class="small">No Chinese voice here, so read it instead.</p>`}` : ''}${q.q ? (q.big ? `<div class="big ${q.q.length > 3 ? 'long' : ''}" lang="zh">${esc(q.q)}</div>` : `<h3 lang="zh-Hans">${esc(q.q)}</h3>`) : ''}
+  <div class="opts ${q.pics ? 'pics' : ''}" lang="zh-Hans">${q.options.map((o, i) => `<button data-act="pick" data-k="${i}" ${p === null ? '' : 'disabled'} class="${p === null ? '' : i === q.answer ? 'yes' : i === p ? 'no' : ''}">${q.pics ? `<img src="${esc(R.x.pics[o])}" alt="Picture ${'ABCDEF'[i]}">` : esc(o)}</button>`).join('')}</div>${p === null ? '' : `<p><b>${p === q.answer ? 'Correct.' : 'Not quite.'}</b> <span class="why" lang="zh-Hans">${esc(q.why)}</span></p>`}</div>
   ${p === null ? '' : '<button class="btn full" data-act="nextq">Continue</button>'}`);
-  if (q.audio && p === null && voice) speak(q.audio);
+  if (q.audio && !q.aud && p === null && voice) speak(q.audio);
 }
 function pick(i) {
   if (R.picked !== null) return; const q = R.qs[R.i]; R.picked = i; touch();
@@ -652,9 +717,9 @@ function pick(i) {
 /* tap the words into the right order */
 function order() {
   if (R.i >= R.x.qs.length) { touch(); markDone('x:' + R.x.id); return finish(`${R.right} of ${R.x.qs.length} right`, 'Marked as done.'); }
-  const [zh, en] = R.x.qs[R.i].split('|'), a = zh.split(' ');
+  const [zh, en, alt] = R.x.qs[R.i].split('|'), a = zh.split(' ');
   if (R.at !== R.i) { R.at = R.i; R.left = shuffle(a.map((_, i) => i)); if (R.left.every((x, i) => x === i)) R.left.reverse(); R.put = []; }
-  const full = R.put.length === a.length, ok = R.put.map(i => a[i]).join('') === a.join('');
+  const full = R.put.length === a.length, ok = [a.join(''), alt].includes(R.put.map(i => a[i]).join(''));
   frame(R.i, R.x.qs.length, `<div class="face"><p>${esc(en)}</p><div class="slots" lang="zh">${R.put.map(i => `<button data-act="unput" data-k="${i}" ${full ? 'disabled' : ''}>${a[i]}</button>`).join('')}</div><div class="slots pool" lang="zh">${R.left.filter(i => !R.put.includes(i)).map(i => `<button data-act="put" data-k="${i}">${a[i]}</button>`).join('')}</div>${full ? `<p><b>${ok ? 'Correct.' : 'Not quite.'}</b> <span lang="zh">${a.join('')}</span></p>` : ''}</div>${full ? '<button class="btn full" data-act="nexto">Continue</button>' : ''}`);
 }
 /* repeat aloud; where the browser can listen, mark the characters it did not hear */
@@ -772,9 +837,9 @@ const setTheme = t => { theme = t; document.documentElement.dataset.theme = t; $
 /* ---------- events ---------- */
 const A = {
   close: () => dlg.close(), checkin: () => { touch(); render(); }, review: () => cards(shuffle(due()).slice(0, 40)), learn: k => { const q = unitOf(k).words.filter(w => !learned(w[0])).slice(0, 10); if (q.length) cards(q); },
-  homework, ex: openEx, show: () => { R.shown = true; card(); }, grade: k => grade(+k), pick: k => pick(+k), nextq: () => { R.i++; R.picked = null; quiz(); }, toq: quiz,
+  homework, ex: openEx, show: () => { R.shown = true; card(); }, grade: k => grade(+k), pick: k => pick(+k), nextq: () => { player.pause(); R.i++; R.picked = null; quiz(); }, toq: quiz,
   text: () => { R.text = !R.text; lines(); }, help: () => { R.help = !R.help; if (R.help) R.text = true; lines(); },
-  put: k => { R.put.push(+k); const a = R.x.qs[R.i].split('|')[0].split(' '); if (R.put.length === a.length && R.put.map(i => a[i]).join('') === a.join('')) R.right++; order(); }, unput: k => { R.put = R.put.filter(i => i !== +k); order(); }, nexto: () => { R.i++; order(); },
+  put: k => { R.put.push(+k); const [zh, , alt] = R.x.qs[R.i].split('|'), a = zh.split(' '); if (R.put.length === a.length && [a.join(''), alt].includes(R.put.map(i => a[i]).join(''))) R.right++; order(); }, unput: k => { R.put = R.put.filter(i => i !== +k); order(); }, nexto: () => { R.i++; order(); },
   speakrun: () => { R = { mode: 'speak', x: R.x, q: R.x.lines, i: 0, heard: null }; speakCard(); if (voice) speak(R.q[0].zh); }, rec: record,
   spoke: () => { const r = R.rec; R.rec = null; r?.abort(); touch(); R.i++; R.heard = null; speakCard(); if (R.mode === 'speak' && voice) speak(R.q[R.i].zh); },
   gram: t => { const l = [1, 2, 3].find(l => D[l].grammar.some(g => g.t === t)); ui.open = 'g' + t; location.hash = `#${l}-grammar`; setTimeout(() => $('details[open]')?.scrollIntoView({ block: 'center' }), 60); },
@@ -783,7 +848,7 @@ const A = {
   settings, backup, pickfile: () => $('#restore').click(), theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
 };
 document.addEventListener('click', e => {
-  const s = e.target.closest('[data-say]'); if (s) return speak(s.dataset.say);
+  const s = e.target.closest('[data-say]'); if (s) return s.dataset.aud ? playClip(s.dataset.aud, s.dataset.say) : speak(s.dataset.say);
   const b = e.target.closest('[data-act]'); if (b && !b.disabled) A[b.dataset.act](b.dataset.k);
 });
 document.addEventListener('toggle', e => {                    // one open row at a time keeps the page short
@@ -798,7 +863,7 @@ document.addEventListener('keydown', e => {
   if (R.mode === 'cards' && !on) { if (e.key === ' ' && $('[data-act=show]')) { e.preventDefault(); A.show(); } else if ('123'.includes(e.key) && $('.grades')) grade(+e.key - 1); }
   if (R.mode === 'quiz') { if (R.picked === null && +e.key && $(`[data-act=pick][data-k="${e.key - 1}"]`)) pick(e.key - 1); else if (!on && e.key === 'Enter' && $('[data-act=nextq]')) A.nextq(); }
 });
-dlg.addEventListener('close', () => { R?.rec?.abort?.(); R = null; window.speechSynthesis?.cancel?.(); render(); });
+dlg.addEventListener('close', () => { player.pause(); R?.rec?.abort?.(); R = null; window.speechSynthesis?.cancel?.(); render(); });
 addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !dlg.open) render(); });
 
@@ -806,7 +871,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !d
   let t = 'light'; try { if (localStorage.getItem(KEY + '-theme') === 'dark') t = 'dark'; } catch { /* light */ } setTheme(t);
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (objects(o)) load(o); } catch { /* start fresh */ }
   try { WORDS = window.HSK_WORDS || await (await fetch('words.json')).json(); } catch { $('#main').innerHTML = '<h1>The word list did not load</h1><p>Check your connection and reload the page.</p>'; return; }
-  for (const [id, p] of Object.entries(window.HSK_PACKS || {})) if (!S.packs[id]) S.packs[id] = p;   // private material built into one copy
+  for (const [id, p] of Object.entries(window.HSK_PACKS || {})) if (!S.packs[id]?.gone) S.packs[id] = p;   // private material built into one copy
   build(); route(); connect();
 })();
 }
