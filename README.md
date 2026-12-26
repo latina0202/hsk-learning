@@ -11,6 +11,8 @@ Progress stays in the browser. Use the backup links on the Summary page to move 
 
 Word data: [Complete HSK Vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary), copyright (c) Yanis Zafirópulos, MIT. English meanings adapted from CC-CEDICT (CC BY-SA). Vietnamese meanings were written for this app.
 
+Grammar topics were checked against the HSK 3.0 topic lists on [Laowai](https://laowaiapp.com/grammar/hsk/3.0/level-1/). Explanations, examples and questions were written for this app.
+
 ## Updating the app
 
 This repo is the source. The app people use is a private claude.ai page titled "HSK 1 to 3".

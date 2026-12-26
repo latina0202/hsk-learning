@@ -97,7 +97,7 @@ function build() {
     for (const [id, p] of mine) if (p.words?.length) units.push({ id: 'p' + id, title: p.title, words: p.words.map(x => { if (!BY.has(x.h)) BY.set(x.h, [x.h, x.py || '', x.en || x.vi, x.vi || x.en, l, 0]); return BY.get(x.h); }) });
     const ex = [...EXERCISES.filter(x => x.l === l), ...mine.flatMap(([id, p]) => (p.ex || []).map((x, i) => ({ ...x, id: id + '-' + i })))];
     D[l] = { units, words: [...new Set(units.flatMap(u => u.words))], use: ex.filter(x => x.kind === 'use'), home: ex.filter(x => x.kind !== 'use'),
-      grammar: [...GRAMMAR.filter(g => g.l === l), ...mine.flatMap(([, p]) => p.grammar || [])] };
+      grammar: [...GROUPS.flatMap(c => GRAMMAR.filter(g => g.l === l && g.c === c)), ...mine.flatMap(([, p]) => p.grammar || [])] };
   }
 }
 const PARTS = [['vocab', 'Vocab'], ['grammar', 'Grammar'], ['use', 'Use cases'], ['home', 'Homework']];
@@ -171,7 +171,7 @@ const PAGE = {
   vocab: d => d.units.map(u => { const a = u.words.filter(w => learned(w[0])).length, b = u.words.length;
     return row('v' + level + u.id, u.title, `${a} of ${plural(b, 'word')}`, bar(a, b), () => `<div class="row">${a < b ? btn('learn', level + '/' + u.id, `Learn ${Math.min(10, b - a)} words`) : ''}${btn('homework', level + '/' + u.id, a < b ? 'I know these, test me' : 'Test me', 'ghost')}</div>
       <div class="words">${u.words.map(w => `<div>${say(w[0])}<span><b lang="zh">${esc(w[0])}</b> <span class="small">${esc(w[1])}</span></span><span>${esc(w[3])}<small>${esc(w[2])}</small></span><i class="${learned(w[0]) ? 'on' : ''}" title="${learned(w[0]) ? 'Learned' : 'Not learned yet'}"></i></div>`).join('')}</div>`); }).join(''),
-  grammar: d => d.grammar.map(g => row('g' + g.t, g.t, esc(g.pat), isDone('g:' + g.t) ? tick : '<span></span>', () => `<p>${esc(g.use)}</p><div class="line">${say(g.zh)}<div><p class="zh" lang="zh">${esc(g.zh)}</p><p class="small">${esc(g.py)}<br>${esc(g.en)}</p></div></div><div>${btn('gtest', g.t, g.q ? 'Try one question' : 'Mark as learned')}</div>`)).join(''),
+  grammar: d => d.grammar.map((g, i, a) => (g.c === a[i - 1]?.c && i ? '' : `<h2 class="gh">${esc(g.c || 'Added by you')}</h2>`) + row('g' + g.t, g.t, esc(g.pat), isDone('g:' + g.t) ? tick : '<span></span>', () => `<p>${esc(g.use)}</p><div class="line">${say(g.zh)}<div><p class="zh" lang="zh">${esc(g.zh)}</p><p class="small">${esc(g.py)}<br>${esc(g.en)}</p></div></div><div>${btn('gtest', g.t, g.q ? 'Try one question' : 'Mark as learned')}</div>`)).join(''),
   use: d => d.use.map(x => row('', x.title, esc(x.goal || plural(x.lines.length, 'line')), (isDone('x:' + x.id) ? tick : '') + btn('ex', x.id, 'Open', 'ghost'))).join(''),
   home: d => d.home.map(x => row('', x.title, { read: 'Reading', order: 'Writing', test: plural(x.qs.length, 'question') }[x.kind], (isDone('x:' + x.id) ? tick : '') + btn('ex', x.id, 'Open', 'ghost'))).join('')
     + d.units.map(u => row('', u.title, `Words, ${plural(Math.min(12, u.words.length), 'question')}`, (isDone('w:' + u.id) ? tick : '') + btn('homework', level + '/' + u.id, 'Open', 'ghost'))).join('')
