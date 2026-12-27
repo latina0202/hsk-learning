@@ -247,4 +247,4 @@ const EXERCISES = [
 
 /* words.json column 6 points here. */
 const THEMES = { 1: 'People and daily life', 2: 'Getting around', 3: 'Shopping, class and plans', 4: 'Body and health', 5: 'Food and shops', 6: 'Study', 7: 'Work and news', 8: 'Travel', 9: 'Seasons and nature', 10: 'Home and neighborhood', 11: 'People and feelings', 12: 'People and greetings', 13: 'Numbers and time', 14: 'Food and shopping', 15: 'Places and weather', 16: 'Study and free time' };
-const UNITS = { 1: [12, 13, 14, 15, 16], 2: [1, 2, 3], 3: [4, 5, 6, 7, 8, 9, 10, 11] };
+const UNITS = { 2: [1, 2, 3], 3: [4, 5, 6, 7, 8, 9, 10, 11] };
