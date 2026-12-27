@@ -4,6 +4,7 @@ Plain HTML, CSS and JavaScript. Four tabs: Summary, HSK 1, HSK 2, HSK 3. Each le
 
 - `content.js`: grammar, situations, readings and exercises
 - `hsk1.js`: the 13 HSK 1 word groups. Each has words, measure words, grammar and a paragraph to write that reuses the earlier groups
+- `memory.js`: radical, memory tip and Hán Việt reading of each HSK 1 character, and an example for each word
 - `voice.js`, `audio/v/`: clear Mandarin clips and the text each one reads
 - `words.json`: `[hanzi, pinyin, English, Vietnamese, HSK 3.0 level, unit]`
 - `art.js`: every drawing, the tone curves and the word pictures

@@ -189,12 +189,12 @@ const row = (id, title, info, right, inner) => inner
   ? `<details class="r" data-id="${esc(id)}" ${ui.open === id ? 'open' : ''}><summary><span><b lang="zh-Hans">${esc(title)}</b><span class="small">${info}</span></span>${right}</summary><div class="in">${inner()}</div></details>`
   : `<div class="r item"><span><b lang="zh-Hans">${esc(title)}</b><span class="small">${info}</span></span>${right}</div>`;
 const tick = '<span class="ok">Done</span>';
-const wordRows = a => a.map(w => `<div>${say(w[0])}<span><b lang="zh">${esc(w[0])}</b> <span class="small">${esc(w[1])}</span></span><span class="mean">${ART.pic(w[0]) ? `<em aria-hidden="true">${ART.pic(w[0])}</em>` : ''}<span>${esc(w[3])}<small>${esc(w[2])}</small></span></span><i class="${learned(w[0]) ? 'on' : ''}" title="${learned(w[0]) ? 'Learned' : 'Not learned yet'}"></i></div>`).join('');
+const wordRows = a => a.map(w => `<div>${say(w[0])}<span>${memory(w[0]) ? `<button class="wd" data-act="info" data-k="${esc(w[0])}" aria-label="${esc(w[0])}: bộ thủ, cách nhớ, ví dụ"><b lang="zh">${esc(w[0])}</b></button>` : `<b lang="zh">${esc(w[0])}</b>`} <span class="small">${esc(w[1])}</span></span><span class="mean">${ART.pic(w[0]) ? `<em aria-hidden="true">${ART.pic(w[0])}</em>` : ''}<span>${esc(w[3])}<small>${esc(w[2])}</small></span></span><i class="${learned(w[0]) ? 'on' : ''}" title="${learned(w[0]) ? 'Learned' : 'Not learned yet'}"></i></div>`).join('');
 const canWrite = u => u.g && u.words.every(w => learned(w[0]));
 /* one word group: words, measure words, grammar and the paragraph, each in its own frame */
 function frames(u, a, b) {
   const k = level + '/' + u.id, gram = t => GRAMMAR.find(g => g.t === t), open = canWrite(u);
-  return `<section class="fr"><h3>1. Từ vựng</h3><div class="row">${a < b ? btn('learn', k, `Học ${Math.min(10, b - a)} từ`) : ''}${btn('homework', k, a < b ? 'Tôi biết rồi, kiểm tra' : 'Kiểm tra lại', 'ghost')}</div><div class="words">${wordRows(u.words)}</div></section>
+  return `<section class="fr"><h3>1. Từ vựng</h3><div class="row">${a < b ? btn('learn', k, `Học ${Math.min(10, b - a)} từ`) : ''}${btn('homework', k, a < b ? 'Tôi biết rồi, kiểm tra' : 'Kiểm tra lại', 'ghost')}</div><p class="small">Bấm vào một từ để xem bộ thủ, cách nhớ và ví dụ.</p><div class="words">${wordRows(u.words)}</div></section>
   <section class="fr"><h3>2. Lượng từ</h3>${u.g.m.map(([h, py, use, zh, zpy, vi]) => `<div class="mw"><span class="mz" lang="zh">${h}</span><div><b>${py}</b> <span class="small">${use}</span><p><span class="zh" lang="zh">${zh}</span></p><p class="small">${zpy}. ${vi[0].toUpperCase() + vi.slice(1)}.</p></div>${say(zh)}</div>`).join('')}</section>
   <section class="fr"><h3>3. Ngữ pháp</h3>${u.g.g.map(([t, pat, use, vi]) => { const g = gram(t); return `<div class="gp"><b lang="zh-Hans">${pat}</b><p>${use}</p><div class="line">${say(g.zh)}<div><p class="zh" lang="zh">${esc(g.zh)}</p><p class="small">${esc(g.py)}<br>${vi}</p></div></div>${btn('gtest', t, isDone('g:' + t) ? 'Đã xong, làm lại' : 'Làm thử một câu', 'ghost')}</div>`; }).join('')}</section>
   <section class="fr"><h3>4. Viết đoạn văn</h3><p class="small">${u.n ? `Dùng từ của nhóm 1 đến nhóm ${u.n + 1}.` : 'Dùng từ của nhóm 1.'} ${open ? '' : `Học xong ${plural(b, 'từ').replace('từs', 'từ')} ở trên để mở bài viết.`}</p><div>${btn('write', k, isDone('p:' + u.id) ? 'Viết lại' : 'Viết đoạn văn', '', !open)}</div></section>`;
@@ -232,11 +232,21 @@ const thenWrite = k => k && canWrite(unitOf(k)) && !isDone('p:' + unitOf(k).id) 
 const unitOf = k => { const [l, id] = k.split('/'); return { l: +l, ...D[l].units.find(u => u.id === id) }; };
 
 /* flashcards */
-function cards(q, k) { R = { mode: 'cards', k, q, i: 0, n: new Set(q.map(w => w[0])).size, seen: new Set(), shown: false }; preload(q.map(w => w[0])); card(); }
+function cards(q, k) { R = { mode: 'cards', k, q, i: 0, n: new Set(q.map(w => w[0])).size, seen: new Set(), shown: false }; preload(q.flatMap(w => [w[0], EXAMPLES[w[0]]?.[0]])); card(); }
+/* radicals, a memory tip for each character, and an example sentence */
+function memory(h) {
+  const cs = [...new Set(h)], ex = EXAMPLES[h]; if (!cs.every(c => CHARS[c])) return '';
+  return `<div class="mem">${cs.map(c => { const [hv, r, tip] = CHARS[c], [name, sense] = RADICALS[r]; return `<div class="ch"><span class="mz" lang="zh">${c}</span><div><p><b>${hv[0].toUpperCase() + hv.slice(1)}</b> <span class="rad">Bộ <span lang="zh">${r[0]}</span> ${name} (${sense})</span></p><p>${tip}</p></div></div>`; }).join('')}
+    ${ex ? `<div class="line exl">${say(ex[0])}<div><p class="zh" lang="zh">${ex[0].replace(h, `<mark>${h}</mark>`)}</p><p class="small">${esc(ex[1])}<br>${ex[2]}</p></div></div>` : ''}</div>`;
+}
+function info(h) {
+  const w = BY.get(h); preload([h, EXAMPLES[h]?.[0]]); R = { mode: 'info' };
+  show(`<div class="top"><button class="btn ghost sm" data-act="close">Close</button></div><div class="face"><div class="big ${h.length > 3 ? 'long' : ''}" lang="zh">${esc(h)}</div><div class="py">${esc(w[1])}</div>${ART.tones(w[1])}<div class="en">${esc(w[3])}</div><p class="small">${esc(w[2])}</p>${say(h)}${memory(h)}</div>`);
+}
 function card() {
   if (R.i >= R.q.length) return finish('Well done', `${plural(R.n, 'word')} finished. They will come back for review.`, thenWrite(R.k));
   const w = R.q[R.i], fresh = !learned(w[0]) && !R.seen.has(w[0]), open = R.shown || fresh, c = S.cards[w[0]];
-  frame(R.i, R.q.length, `<div class="face">${open && ART.pic(w[0]) ? `<div class="pic" aria-hidden="true">${ART.pic(w[0])}</div>` : ''}<div class="big ${w[0].length > 3 ? 'long' : ''}" lang="zh">${esc(w[0])}</div>${open ? `<div class="py">${esc(w[1])}</div>${ART.tones(w[1])}<div class="en">${esc(w[3])}</div><p class="small">${esc(w[2])}</p>${say(w[0])}` : '<p class="small">Say it aloud, then check.</p>'}</div>
+  frame(R.i, R.q.length, `<div class="face">${open && ART.pic(w[0]) ? `<div class="pic" aria-hidden="true">${ART.pic(w[0])}</div>` : ''}<div class="big ${w[0].length > 3 ? 'long' : ''}" lang="zh">${esc(w[0])}</div>${open ? `<div class="py">${esc(w[1])}</div>${ART.tones(w[1])}<div class="en">${esc(w[3])}</div><p class="small">${esc(w[2])}</p>${say(w[0])}${memory(w[0])}` : '<p class="small">Say it aloud, then check.</p>'}</div>
     ${open ? `<div class="grades">${['Again', 'Good', 'Easy'].map((g, i) => `<button class="btn ${i === 1 ? '' : 'ghost'}" data-act="grade" data-k="${i}">${g}<small>${span(next(c, i))}</small></button>`).join('')}</div>` : '<button class="btn full" data-act="show">Show answer</button>'}`);
   if (open) auto(w[0]);
 }
@@ -470,7 +480,7 @@ const A = {
   close: () => dlg.close(), checkin: () => { touch(); render(); }, review: () => cards(shuffle(due()).slice(0, 40)), learn: k => { const q = unitOf(k).words.filter(w => !learned(w[0])).slice(0, 10); if (q.length) cards(q, k); },
   write, wcheck: () => { R.seen = true; touch(); writing(); }, wagain: () => { R.seen = false; R.ai?.abort(); R.fix = ''; writing(); }, wfix: fix, wdone: () => { markDone('p:' + R.u.id); touch(); dlg.close(); toast('Đã lưu bài viết'); },
   slow: v => { setPref('slow', !!v); quiz(); }, exam: v => { setPref('exam', !!v); player.pause(); quiz(); },
-  homework, ex: openEx, show: () => { R.shown = true; card(); }, grade: k => grade(+k), pick: k => pick(+k), nextq: () => { speak.at = null; player.pause(); R.i++; R.picked = null; quiz(); }, toq: quiz,
+  homework, info, ex: openEx, show: () => { R.shown = true; card(); }, grade: k => grade(+k), pick: k => pick(+k), nextq: () => { speak.at = null; player.pause(); R.i++; R.picked = null; quiz(); }, toq: quiz,
   text: () => { R.text = !R.text; lines(); }, help: () => { R.help = !R.help; if (R.help) R.text = true; lines(); },
   put: k => { R.put.push(+k); const [zh, , alt] = R.x.qs[R.i].split('|'), a = zh.split(' '); if (R.put.length === a.length && [a.join(''), alt].includes(R.put.map(i => a[i]).join(''))) R.right++; order(); }, unput: k => { R.put = R.put.filter(i => i !== +k); order(); }, nexto: () => { R.i++; order(); },
   speakrun: () => { R = { mode: 'speak', x: R.x, q: R.x.lines, i: 0, heard: null }; speakCard(); auto(R.q[0].zh); }, rec: record,
