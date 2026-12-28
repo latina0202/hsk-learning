@@ -1,4 +1,4 @@
-/* HSK 3.0 Level 1 mock tests. The structure follows 新版HSK（1-6级）考试结构与样题示例 (汉考国际, December 2025):
+/* HSK 3.0 Level 1 mock tests. The structure follows the official Level 1 sample paper, HSK（一级）样卷, from chinesetest.cn:
    listening 4 x 5 and reading 4 x 5, each part with one worked example. Every question here is original.
    One question a line, fields split by |, lists by ; and the last three fields are grammar, topic and the explanation.
    L1 text|vi|pictures|answer      L2 question|vi|options|vi|answer      L3 dialogue|vi|answer (pictures: L3P)
@@ -10,19 +10,19 @@ L2E|你好吗？|Bạn khỏe không?|我很好。;我三岁。;在家里。|Tô
 L4E|我姐姐是老师，她非常喜欢小朋友。|Chị gái tôi là giáo viên, chị rất thích trẻ em.|谁是老师？|Ai là giáo viên?|妈妈;妹妹;姐姐|mẹ;em gái;chị gái|C
 R4E|今天天气很好，我们去外边玩吧。|Hôm nay thời tiết đẹp, chúng ta ra ngoài chơi đi.|今天天气怎么样？|Hôm nay thời tiết thế nào?|很冷;很好;下雨|rất lạnh;rất đẹp;trời mưa|B`;
 const MOCK_TESTS = [`
-L1|一杯茶|một cốc trà|milk;tea;bread|B|mw|food|杯 là lượng từ cho đồ uống, 茶 là trà. Hình A là sữa (牛奶).
+L1|一杯牛奶|một cốc sữa|tea;milk;bread|B|mw|food|杯 là lượng từ cho đồ uống, 牛奶 là sữa. Hình A là trà (茶).
 L1|两只猫|hai con mèo|dog2;cat1;cat2|C|mw|daily|两只 là hai con, 猫 là mèo. Hình A là chó (狗), hình B chỉ có một con.
 L1|妈妈和女儿|mẹ và con gái|momgirl;dadboy;friends|A|he|family|和 nối hai người: 妈妈 (mẹ) và 女儿 (con gái).
-L1|坐飞机|đi máy bay|taxi;train;plane|C||trans|坐 là đi bằng, 飞机 là máy bay. Taxi là 出租车, tàu hỏa là 火车.
+L1|坐火车|đi tàu hỏa|taxi;plane;train|C||trans|坐 là đi bằng, 火车 là tàu hỏa. Taxi là 出租车, máy bay là 飞机.
 L1|在睡觉|đang ngủ|eating;sleeping;reading|B|prog|daily|在 trước động từ là đang làm, 睡觉 là ngủ.
 L2|你叫什么名字？|Bạn tên là gì?|我叫小月。;我很好。;她是老师。|Tôi tên là Tiểu Nguyệt.;Tôi khỏe.;Cô ấy là giáo viên.|A|jiao|info|Hỏi tên 叫什么名字 thì trả lời bằng 叫 + tên.
 L2|你儿子几岁了？|Con trai bạn mấy tuổi rồi?|十个。;十块钱。;十岁。|Mười cái.;Mười đồng.;Mười tuổi.|C|sui|info|几岁 hỏi tuổi nên câu trả lời có 岁.
 L2|你喝什么？|Bạn uống gì?|我在家。;我喝茶。;很贵。|Tôi ở nhà.;Tôi uống trà.;Rất đắt.|B|wh|food|什么 đứng ở chỗ của câu trả lời: 喝什么 thì đáp 喝茶.
-L2|这是谁的书？|Đây là sách của ai?|是我的。;一本书。;在看书。|Là của tôi.;Một quyển sách.;Đang đọc sách.|A|de|school|谁的 hỏi của ai, nên đáp 我的 (của tôi).
-L2|你家有几口人？|Nhà bạn có mấy người?|五点。;五号。;五口人。|Năm giờ.;Mùng năm.;Năm người.|C|ji|family|口 là lượng từ đếm người trong nhà. 点 là giờ, 号 là ngày.
+L2|这是谁的书？|Đây là sách của ai?|是我的书。;一本书。;在看书。|Là sách của tôi.;Một quyển sách.;Đang đọc sách.|A|de|school|谁的 hỏi của ai, nên đáp 我的书 (sách của tôi).
+L2|你有几个姐姐？|Bạn có mấy chị gái?|两点。;二号。;两个。|Hai giờ.;Mùng hai.;Hai người.|C|ji|family|几个 hỏi số lượng: 两个. 点 là giờ, 号 là ngày.
 L3P|noodles;doctorsick;cat1;bookprice;rain;phonecall
 L3E|女：你的猫真漂亮！;男：谢谢！|Con mèo của bạn đẹp thật!;Cảm ơn!|C
-L3|男：今天天气怎么样？;女：下雨了。|Hôm nay thời tiết thế nào?;Mưa rồi.|E|newle|weather|下雨 là trời mưa, 了 báo tình hình mới.
+L3|男：外边天气怎么样？;女：下雨了。|Bên ngoài thời tiết thế nào?;Mưa rồi.|E|newle|weather|下雨 là trời mưa, 了 báo tình hình mới.
 L3|女：你想吃什么？;男：我想吃面条儿。|Bạn muốn ăn gì?;Tôi muốn ăn mì.|A|xiang|food|面条儿 là mì sợi.
 L3|男：医生，我生病了。;女：请坐。|Bác sĩ ơi, tôi bị ốm rồi.;Mời ngồi.|B|qing|health|医生 (bác sĩ) và 生病 (bị ốm) cho biết đây là cảnh khám bệnh.
 L3|女：这本书多少钱？;男：三十块。|Quyển sách này bao nhiêu tiền?;Ba mươi đồng.|D|kuai|shop|这本书 là quyển sách này, 多少钱 hỏi giá.
@@ -49,13 +49,13 @@ R2|你会说汉语吗？|Bạn biết nói tiếng Trung không?|B|xiang|school|
 R3B|漂亮;住;本;喜欢;昨天;和|đẹp;sống, ở;quyển;thích;hôm qua;và
 R3E|我（）吃水果。|Tôi thích ăn trái cây.|D
 R3|我买了两（）书。|Tôi đã mua hai quyển sách.|C|mw|shop|Giữa số và danh từ cần lượng từ. 书 dùng 本.
-R3|你（）在哪儿？|Bạn sống ở đâu?|B|zai|info|住在 + nơi chốn là sống ở đâu.
+R3|你现在（）哪儿？|Bây giờ bạn sống ở đâu?|B|wh|info|Trước 哪儿 cần một động từ: 住哪儿 là sống ở đâu.
 R3|你的衣服真（）！|Quần áo của bạn đẹp thật!|A|hen|shop|Sau 真 (thật) cần một tính từ: 漂亮.
 R3|（）我没有上班。|Hôm qua tôi không đi làm.|E|time|work|Từ chỉ thời gian đứng đầu câu. 没有 + động từ nói việc đã không xảy ra nên chọn 昨天.
 R3|爸爸（）妈妈都在家。|Bố và mẹ đều ở nhà.|F|he|family|Hai người được nối bằng 和, sau đó mới dùng 都.
 R4|我叫小月，今年二十岁，是大学生。|Tôi tên là Tiểu Nguyệt, năm nay hai mươi tuổi, là sinh viên.|小月是什么人？|Tiểu Nguyệt là ai?|老师;医生;大学生|giáo viên;bác sĩ;sinh viên|C|shi|info|Trong bài có 是大学生.
 R4|我们中午在饭店吃饺子，晚上在家吃米饭。|Buổi trưa chúng tôi ăn sủi cảo ở nhà hàng, buổi tối ăn cơm ở nhà.|他们中午吃什么？|Buổi trưa họ ăn gì?|饺子;米饭;面包|sủi cảo;cơm;bánh mì|A|time|food|中午 (trưa) đi với 饺子, 晚上 (tối) đi với 米饭.
-R4|今天很冷，请多穿一点儿衣服。|Hôm nay rất lạnh, hãy mặc thêm quần áo.|今天天气怎么样？|Hôm nay thời tiết thế nào?|很热;很冷;下雨|rất nóng;rất lạnh;trời mưa|B|hen|weather|今天很冷 là hôm nay rất lạnh.
+R4|今天很冷，你不要穿这件衣服。|Hôm nay rất lạnh, bạn đừng mặc chiếc áo này.|今天天气怎么样？|Hôm nay thời tiết thế nào?|很热;很冷;下雨|rất nóng;rất lạnh;trời mưa|B|hen|weather|今天很冷 là hôm nay rất lạnh.
 R4|商店在书店后边，超市在书店前边。|Cửa hàng ở phía sau hiệu sách, siêu thị ở phía trước hiệu sách.|超市在哪儿？|Siêu thị ở đâu?|书店前边;书店后边;商店里|phía trước hiệu sách;phía sau hiệu sách;trong cửa hàng|A|zai|place|超市 ở 前边 (phía trước). Ở 后边 (phía sau) là 商店.
 R4|这个手机太贵了，我不买。|Chiếc điện thoại này đắt quá, tôi không mua.|说话人觉得手机怎么样？|Người nói thấy điện thoại thế nào?|很小;很新;很贵|rất nhỏ;rất mới;rất đắt|C|tai|shop|太贵了 nghĩa là đắt quá.`,`
 L1|三本书|ba quyển sách|book;book3;pencil3|B|mw|school|三本 là ba quyển. Hình A chỉ có một quyển.
@@ -63,7 +63,7 @@ L1|在打电话|đang gọi điện thoại|womanphone;womanlaptop;womantv|A|pro
 L1|下雪|tuyết rơi|sun;rain;snow|C||weather|雪 là tuyết, 雨 là mưa.
 L1|男医生|bác sĩ nam|mandoctor;manteacher;womandoctor|A||work|男 là nam, 医生 là bác sĩ. Hình C là 女医生.
 L1|买衣服|mua quần áo|buyfruit;buybooks;buyclothes|C||shop|衣服 là quần áo. Hình A là 水果, hình B là 书.
-L2|你去哪儿？|Bạn đi đâu?|我去商店。;星期一。;是我的。|Tôi đi cửa hàng.;Thứ Hai.;Là của tôi.|A|wh|place|哪儿 hỏi nơi chốn, nên đáp một địa điểm.
+L2|你去哪儿？|Bạn đi đâu?|我去商店。;星期一。;是我的书。|Tôi đi cửa hàng.;Thứ Hai.;Là sách của tôi.|A|wh|place|哪儿 hỏi nơi chốn, nên đáp một địa điểm.
 L2|现在几点？|Bây giờ mấy giờ?|两个小时。;两点半。;二号。|Hai tiếng.;Hai giờ rưỡi.;Mùng hai.|B|dian|time|几点 hỏi giờ: 两点半. 两个小时 là khoảng thời gian hai tiếng.
 L2|你妈妈做什么工作？|Mẹ bạn làm nghề gì?|她很高兴。;她四十岁。;她是老师。|Mẹ rất vui.;Mẹ bốn mươi tuổi.;Mẹ là giáo viên.|C|wh|work|做什么工作 hỏi nghề nghiệp.
 L2|这件衣服怎么样？|Chiếc áo này thế nào?|很好看。;有两件。;我穿衣服。|Rất đẹp.;Có hai chiếc.;Tôi mặc quần áo.|A|zenme|shop|怎么样 hỏi nhận xét, nên đáp bằng tính từ.
@@ -111,16 +111,16 @@ L1|爸爸在做饭|bố đang nấu ăn|womancook;manread;mancook|C|prog|family|
 L1|五个苹果|năm quả táo|apple3;apple5;apple4|B|mw|food|五个 là năm quả. Đếm kỹ số táo trong hình.
 L1|去医院|đi bệnh viện|hospital;school;shop|A|qu|place|医院 là bệnh viện. 学校 là trường, 商店 là cửa hàng.
 L1|很多人|rất nhiều người|oneman;friends;crowd|C||daily|很多 là rất nhiều.
-L2|你昨天做什么了？|Hôm qua bạn đã làm gì?|我看电影了。;明天去。;是我的。|Tôi đã xem phim.;Ngày mai đi.;Là của tôi.|A|le|daily|昨天…了 hỏi việc đã làm, nên câu đáp cũng có 了.
+L2|你昨天做什么了？|Hôm qua bạn đã làm gì?|我看电影了。;明天去。;是我的书。|Tôi đã xem phim.;Ngày mai đi.;Là sách của tôi.|A|le|daily|昨天…了 hỏi việc đã làm, nên câu đáp cũng có 了.
 L2|你的房间大吗？|Phòng của bạn có rộng không?|两个房间。;在外边。;不太大。|Hai phòng.;Ở bên ngoài.;Không rộng lắm.|C|tai|place|大吗 thì đáp 大 hoặc 不太大 (không rộng lắm).
 L2|你们几点上课？|Mấy giờ các bạn vào học?|上午九点。;星期三。;两个小时。|Chín giờ sáng.;Thứ Tư.;Hai tiếng.|A|dian|school|几点 hỏi giờ cụ thể, không hỏi thứ hay thời lượng.
 L2|喂，你能听见吗？|A lô, bạn nghe thấy không?|很好听。;能，请说。;我不会写。|Rất hay.;Được, mời nói.;Tôi không biết viết.|B|neng|daily|Hỏi 能…吗 thì đáp bằng 能.
 L2|您要几个包子？|Quý khách muốn mấy cái bánh bao?|很好吃。;三块钱。;我要三个。|Rất ngon.;Ba đồng.;Tôi muốn ba cái.|C|ji|food|几个 hỏi số lượng: 三个. 三块钱 là giá tiền.
 L3P|blackboard;clothestry;clock9;babysleep;train;womanlaptop
 L3E|男：现在几点了？;女：九点了。|Bây giờ mấy giờ rồi?;Chín giờ rồi.|C
-L3|女：这件衣服太大了。;男：这件小一点儿，您看看。|Chiếc áo này rộng quá.;Chiếc này nhỏ hơn một chút, chị xem thử.|B|tai|shop|衣服 và 太大了: đang chọn quần áo.
+L3|女：这件衣服太大了。;男：这件小，您看一下。|Chiếc áo này rộng quá.;Chiếc này nhỏ, chị xem thử.|B|tai|shop|衣服 và 太大了: đang chọn quần áo.
 L3|男：你在学习吗？;女：没有，我在玩电脑。|Bạn đang học à?;Không, tôi đang chơi máy tính.|F|prog|daily|玩电脑 là chơi máy tính.
-L3|女：你坐火车去吗？;男：对，坐火车很便宜。|Bạn đi tàu hỏa à?;Đúng, đi tàu hỏa rất rẻ.|E|qu|trans|火车 là tàu hỏa.
+L3|女：你坐火车去吗？;男：对，火车很便宜。|Bạn đi tàu hỏa à?;Đúng, tàu hỏa rất rẻ.|E|qu|trans|火车 là tàu hỏa.
 L3|男：老师，这个汉字怎么写？;女：你看我写。|Cô ơi, chữ Hán này viết thế nào?;Em xem cô viết nhé.|A|zenme|school|老师 (giáo viên) viết chữ Hán trên bảng.
 L3|女：孩子睡了吗？;男：睡了，不要说话。|Con ngủ chưa?;Ngủ rồi, đừng nói chuyện.|D|lema|family|孩子睡了 là đứa bé đã ngủ.
 L4|我上午有课，下午没有课，下午我去找你。|Buổi sáng tôi có tiết, buổi chiều không có, chiều tôi đến tìm bạn.|说话人什么时候没有课？|Khi nào người nói không có tiết học?|上午;下午;晚上|buổi sáng;buổi chiều;buổi tối|B|you|school|下午没有课. Buổi sáng (上午) thì có tiết.
@@ -135,8 +135,8 @@ R1|他们是好朋友。|Họ là bạn tốt của nhau.|D|shi|info|朋友 là 
 R1|儿子在玩手机。|Con trai đang chơi điện thoại.|C|prog|family|玩手机 là chơi điện thoại.
 R1|他生病了，在家休息。|Anh ấy bị ốm, đang nghỉ ở nhà.|A|newle|health|生病 là bị ốm.
 R1|飞机到了。|Máy bay đến rồi.|F|newle|trans|飞机 là máy bay, 到了 là đến rồi.
-R2O|有，什么事？;她十五岁。;可以，你看吧。;吃面条儿，怎么样？;不认识，她是谁？;没关系，请坐。|Có, việc gì thế?;Em ấy mười lăm tuổi.;Được, bạn xem đi.;Ăn mì nhé, thế nào?;Không quen, cô ấy là ai?;Không sao, mời ngồi.
-R2E|对不起，我来晚了。|Xin lỗi, tôi đến muộn.|F
+R2O|有，什么事？;她十五岁。;可以，你看吧。;吃面条儿，怎么样？;不认识，她是谁？;爱吃。|Có, việc gì thế?;Em ấy mười lăm tuổi.;Được, bạn xem đi.;Ăn mì nhé, thế nào?;Không quen, cô ấy là ai?;Có, thích ăn.
+R2E|你爱吃包子吗？|Bạn có thích ăn bánh bao không?|F
 R2|我可以看你的书吗？|Tôi xem sách của bạn được không?|C|neng|school|Xin phép bằng 可以…吗, đồng ý thì đáp 可以.
 R2|你认识那个女学生吗？|Bạn có quen bạn nữ sinh kia không?|E|ma|info|认识…吗, không quen thì đáp 不认识.
 R2|晚饭我们吃什么？|Bữa tối chúng ta ăn gì?|D|wh|food|吃什么 hỏi món ăn: 面条儿.
@@ -163,7 +163,7 @@ L2|你的手机呢？|Điện thoại của bạn đâu?|在房间里。;我有�
 L2|我们去看电影，好吗？|Chúng ta đi xem phim nhé?|很好看。;好的，几点去？;我看见了。|Rất hay.;Được, mấy giờ đi?;Tôi nhìn thấy rồi.|B|haoma|daily|好吗 là lời rủ, đồng ý thì đáp 好的.
 L2|你吃不吃苹果？|Bạn có ăn táo không?|一个苹果。;在桌子上。;不吃，谢谢。|Một quả táo.;Ở trên bàn.;Không ăn, cảm ơn.|C|vnv|food|吃不吃 là câu hỏi có hay không: 吃 hoặc 不吃.
 L2|你们什么时候去中国？|Khi nào các bạn đi Trung Quốc?|坐飞机。;明年八月。;两个人。|Đi máy bay.;Tháng tám năm sau.;Hai người.|B|wh|date|什么时候 hỏi thời gian. 坐飞机 trả lời cho 怎么去.
-L2|这个字你会写吗？|Chữ này bạn biết viết không?|会，你看。;是我写的。;很多字。|Biết, bạn xem này.;Là tôi viết.;Rất nhiều chữ.|A|xiang|school|会…吗 thì đáp 会 hoặc 不会.
+L2|这个字你会写吗？|Chữ này bạn biết viết không?|会，你看。;我没有写。;很多字。|Biết, bạn xem này.;Tôi không viết.;Rất nhiều chữ.|A|xiang|school|会…吗 thì đáp 会 hoặc 不会.
 L3P|ricemeal;snowman;water;hospital;momgirl;bookstack
 L3E|女：你喜欢喝什么？;男：我喜欢喝水。|Bạn thích uống gì?;Tôi thích uống nước.|C
 L3|男：女士，您想吃什么？;女：我要米饭和菜。|Thưa cô, cô muốn ăn gì?;Tôi muốn cơm và thức ăn.|A|xiang|food|米饭和菜 là cơm và thức ăn.
@@ -183,12 +183,12 @@ R1|他今天不高兴。|Hôm nay anh ấy không vui.|F|bu|daily|不高兴 là 
 R1|这是我们学校。|Đây là trường của chúng tôi.|A|shi|school|学校 là trường học.
 R1|孩子们在外边玩。|Bọn trẻ đang chơi ở bên ngoài.|B|zai|daily|孩子们 là bọn trẻ, 在外边玩 là chơi ngoài trời.
 R1|请给我一杯水。|Xin cho tôi một cốc nước.|C|qing|food|一杯水 là một cốc nước.
-R2O|多穿一件衣服吧。;坐出租车去吧。;不会，明天天气很好。;在大学学的。;是我哥哥的。;谢谢！|Mặc thêm một chiếc áo đi.;Đi taxi đi.;Không, ngày mai thời tiết đẹp.;Học ở đại học.;Là của anh trai tôi.;Cảm ơn!
+R2O|这儿有衣服，你穿吧。;坐出租车去吧。;不会，明天天气很好。;在大学。;是我哥哥的东西。;谢谢！|Ở đây có áo, bạn mặc đi.;Đi taxi đi.;Không, ngày mai thời tiết đẹp.;Ở trường đại học.;Là đồ của anh trai tôi.;Cảm ơn!
 R2E|请坐！|Mời ngồi!|F
-R2|你的汉语真好！在哪儿学的？|Tiếng Trung của bạn tốt thật! Học ở đâu vậy?|D|wh|school|在哪儿 hỏi nơi chốn: 在大学.
+R2|你的汉语真好！你在哪儿学习？|Tiếng Trung của bạn tốt thật! Bạn học ở đâu?|D|wh|school|在哪儿 hỏi nơi chốn: 在大学.
 R2|明天会下雨吗？|Ngày mai có mưa không?|C|huif|weather|Hỏi 会…吗, đáp 会 hoặc 不会.
-R2|我有点儿冷。|Tôi hơi lạnh.|A|yidianr|weather|Có người kêu lạnh, lời khuyên hợp lý là mặc thêm áo.
-R2|这些东西是谁的？|Những đồ này là của ai?|E|de|daily|谁的 hỏi của ai: 我哥哥的.
+R2|我有点儿冷。|Tôi hơi lạnh.|A|yidianr|weather|Có người kêu lạnh, câu đáp hợp lý là mời mặc áo: 你穿吧.
+R2|这些是谁的东西？|Đây là đồ của ai?|E|de|daily|谁的 hỏi của ai: 我哥哥的东西.
 R2|我们怎么去公司？|Chúng ta đến công ty bằng gì?|B|zenme|trans|怎么去 hỏi phương tiện: 坐出租车.
 R3B|时间;给;一些;工作;觉得;里|thời gian;cho;một ít;làm việc;cảm thấy;trong
 R3E|妈妈在公司（）。|Mẹ làm việc ở công ty.|D
@@ -198,40 +198,40 @@ R3|我想去超市买（）水果。|Tôi muốn đi siêu thị mua một ít t
 R3|请（）我一个杯子。|Xin cho tôi một cái cốc.|B|qing|daily|给 + người + đồ vật là đưa cho ai cái gì.
 R3|房间（）有四个人。|Trong phòng có bốn người.|F|thereis|place|Danh từ + 里 là ở bên trong.
 R4|大明，我到电影院了。外边很冷，我在里边。|Đại Minh, tôi đến rạp phim rồi. Bên ngoài rất lạnh, tôi ở bên trong.|说话人在哪儿？|Người nói đang ở đâu?|电影院里边;电影院外边;家里|bên trong rạp phim;bên ngoài rạp phim;trong nhà|A|zai|place|我在里边 là tôi ở bên trong. 外边 chỉ nói về thời tiết.
-R4|我妈妈会做很多中国菜，她做的饺子非常好吃。我不会做，我想学。|Mẹ tôi biết nấu nhiều món Trung Quốc, sủi cảo mẹ làm rất ngon. Tôi không biết làm, tôi muốn học.|说话人想学什么？|Người nói muốn học gì?|说汉语;做菜;开车|nói tiếng Trung;nấu ăn;lái xe|B|xiang|food|Bài nói về món mẹ nấu, 我不会做，我想学 là muốn học nấu.
+R4|我妈妈会做很多中国菜，妈妈的饺子非常好吃。我不会做，我想学。|Mẹ tôi biết nấu nhiều món Trung Quốc, sủi cảo của mẹ rất ngon. Tôi không biết làm, tôi muốn học.|说话人想学什么？|Người nói muốn học gì?|说汉语;做菜;开车|nói tiếng Trung;nấu ăn;lái xe|B|xiang|food|Bài nói về món mẹ nấu, 我不会做，我想学 là muốn học nấu.
 R4|我和姐姐都在医院工作。她是医生，我不是医生。|Tôi và chị gái đều làm việc ở bệnh viện. Chị là bác sĩ, tôi không phải bác sĩ.|谁是医生？|Ai là bác sĩ?|说话人;妈妈;姐姐|người nói;mẹ;chị gái|C|ye|work|她 chỉ 姐姐, và 她是医生.
 R4|这个房间很大，也很便宜，在学校前边。我想住这儿。|Căn phòng này rất rộng, cũng rất rẻ, ở phía trước trường. Tôi muốn sống ở đây.|这个房间怎么样？|Căn phòng này thế nào?|很大;很小;很贵|rất rộng;rất nhỏ;rất đắt|A|hen|place|很大 và 很便宜: rộng và rẻ.
 R4|明天是星期一，孩子们去上学，我和先生去上班。|Ngày mai là thứ Hai, bọn trẻ đi học, tôi và chồng đi làm.|今天星期几？|Hôm nay là thứ mấy?|星期一;星期日;星期二|thứ Hai;Chủ nhật;thứ Ba|B|date|date|Ngày mai là 星期一 thì hôm nay là 星期日. Đọc kỹ 明天 và 今天.`,`
 L1|他们在看电影|họ đang xem phim|movie;familytv;twosing|A|prog|daily|看电影 là xem phim ở rạp. Hình B là 看电视.
 L1|两杯牛奶和一个鸡蛋|hai cốc sữa và một quả trứng gà|milk1egg2;milk2egg2;milk2egg1|C|mw|food|Nghe đủ cả hai số: 两杯 và 一个.
-L1|坐在椅子上看书|ngồi trên ghế đọc sách|chairphone;chairbook;bedbook|B|zai|daily|椅子 là ghế, 看书 là đọc sách. Phải đúng cả hai ý.
+L1|在椅子上看书|đọc sách trên ghế|chairphone;chairbook;bedbook|B|zai|daily|椅子 là ghế, 看书 là đọc sách. Phải đúng cả hai ý.
 L1|三点十分|ba giờ mười phút|clock350;clock310;clock210|B|dian|time|三点 là kim ngắn ở số 3, 十分 là kim dài ở số 2.
 L1|爸爸和儿子在做饭|bố và con trai đang nấu ăn|dadsoncook;momgirlcook;dadsontv|A|he|family|爸爸和儿子 là bố và con trai, 做饭 là nấu ăn.
 L2|你觉得这个菜怎么样？|Bạn thấy món này thế nào?|我会做菜。;在饭店吃。;不太好吃。|Tôi biết nấu ăn.;Ăn ở nhà hàng.;Không ngon lắm.|C|zenme|food|觉得…怎么样 hỏi cảm nhận: 不太好吃.
 L2|你爸爸在不在家？|Bố bạn có ở nhà không?|不在，他上班了。;我家很大。;他四十五岁。|Không, bố đi làm rồi.;Nhà tôi rất rộng.;Bố bốn mươi lăm tuổi.|A|vnv|family|在不在 thì đáp 在 hoặc 不在.
-L2|你学了几年汉语？|Bạn đã học tiếng Trung mấy năm?|明年学。;学了两年。;汉语很好听。|Năm sau học.;Đã học hai năm.;Tiếng Trung rất hay.|B|ji|school|几年 hỏi khoảng thời gian: 两年. 明年 là năm sau.
-L2|外边还在下雨吗？|Bên ngoài vẫn đang mưa à?|我在外边。;下午去。;不下了。|Tôi ở bên ngoài.;Buổi chiều đi.;Tạnh rồi.|C|newle|weather|不下了 là không mưa nữa: 不 + động từ + 了 báo thay đổi.
-L2|你找我有事吗？|Bạn tìm tôi có việc gì không?|没有事，我来看看你。;他在工作。;我不认识他。|Không có gì, tôi đến thăm bạn thôi.;Anh ấy đang làm việc.;Tôi không quen anh ấy.|A|ma|daily|有事吗 thì đáp 有事 hoặc 没事.
+L2|今天是几月几号？|Hôm nay là ngày mấy tháng mấy?|我有两个。;十月八号。;现在八点。|Tôi có hai cái.;Mùng 8 tháng 10.;Bây giờ tám giờ.|B|date|date|几月几号 hỏi ngày tháng: 十月八号. 八点 là tám giờ.
+L2|外边在下雨吗？|Bên ngoài đang mưa à?|我在外边。;下午去。;不下了。|Tôi ở bên ngoài.;Buổi chiều đi.;Tạnh rồi.|C|newle|weather|不下了 là không mưa nữa: 不 + động từ + 了 báo thay đổi.
+L2|你找我有事吗？|Bạn tìm tôi có việc gì không?|没事，我想见你。;他在工作。;我不认识他。|Không có gì, tôi muốn gặp bạn thôi.;Anh ấy đang làm việc.;Tôi không quen anh ấy.|A|ma|daily|有事吗 thì đáp 有事 hoặc 没事.
 L3P|laptop;dogchair;mancook;trainwait;calendar1;dressgift
 L3E|女：你会做饭吗？;男：会，我会做很多菜。|Bạn biết nấu ăn không?;Biết, tôi biết nấu nhiều món.|C
-L3|女：火车还没有来吗？;男：没有，火车八点到。|Tàu vẫn chưa đến à?;Chưa, tám giờ tàu đến.|D|dian|trans|火车 là tàu hỏa, hai người đang chờ tàu.
-L3|男：你想给妈妈买什么？;女：我想买一件漂亮的衣服。|Bạn muốn mua gì cho mẹ?;Tôi muốn mua một chiếc áo đẹp.|F|xiang|shop|给妈妈买衣服 là mua quần áo cho mẹ.
-L3|女：你的电脑是新的吗？;男：对，昨天买的。|Máy tính của bạn là máy mới à?;Đúng, hôm qua mua.|A|de|shop|电脑 là máy tính.
+L3|女：火车几点来？;男：八点，我们坐这儿吧。|Mấy giờ tàu đến?;Tám giờ, chúng ta ngồi đây đi.|D|dian|trans|火车 là tàu hỏa, hai người đang chờ tàu.
+L3|男：你想买什么？;女：我想买一件漂亮的衣服。|Bạn muốn mua gì?;Tôi muốn mua một chiếc áo đẹp.|F|xiang|shop|一件漂亮的衣服 là một chiếc áo váy đẹp.
+L3|女：这是你的新电脑吗？;男：对，我昨天买了电脑。|Đây là máy tính mới của bạn à?;Đúng, hôm qua tôi đã mua máy tính.|A|le|shop|电脑 là máy tính.
 L3|男：你看见我的狗了吗？;女：它在椅子下边。|Bạn có thấy con chó của tôi không?;Nó ở dưới ghế.|B|zai|place|狗在椅子下边 là con chó ở dưới ghế.
 L3|女：明天是几号？;男：明天是十月一号。|Ngày mai là mùng mấy?;Ngày mai là mùng một tháng mười.|E|date|date|Hỏi ngày tháng nên chọn tờ lịch.
 L4|我去年在中国学习，今年在公司上班，明年想再去中国。|Năm ngoái tôi học ở Trung Quốc, năm nay đi làm ở công ty, năm sau muốn lại đi Trung Quốc.|说话人今年做什么？|Năm nay người nói làm gì?|学习;上班;去中国|học;đi làm;đi Trung Quốc|B|time|work|Ba mốc thời gian: 去年 học, 今年 đi làm, 明年 đi Trung Quốc.
 L4|这本书三十块，我给他五十块，他给我二十块。|Quyển sách này ba mươi đồng, tôi đưa anh ấy năm mươi, anh ấy trả lại tôi hai mươi.|这本书多少钱？|Quyển sách này bao nhiêu tiền?|三十块;五十块;二十块|ba mươi đồng;năm mươi đồng;hai mươi đồng|A|kuai|shop|Giá sách nằm ở câu đầu: 三十块. Các số sau là tiền đưa và tiền thối.
-L4|大明早上生病了，下午去看了医生，现在好一点儿了。|Buổi sáng Đại Minh bị ốm, buổi chiều đi khám bác sĩ, bây giờ đỡ hơn rồi.|大明什么时候去看医生？|Đại Minh đi khám bác sĩ lúc nào?|早上;晚上;下午|buổi sáng;buổi tối;buổi chiều|C|time|health|下午去看了医生. Buổi sáng là lúc bị ốm.
+L4|大明早上生病了，下午去看了医生，现在好了。|Buổi sáng Đại Minh bị ốm, buổi chiều đi khám bác sĩ, bây giờ khỏi rồi.|大明什么时候去看医生？|Đại Minh đi khám bác sĩ lúc nào?|早上;晚上;下午|buổi sáng;buổi tối;buổi chiều|C|time|health|下午去看了医生. Buổi sáng là lúc bị ốm.
 L4|我家有四口人，爸爸、妈妈、哥哥和我。现在哥哥在外国工作，不在家。|Nhà tôi có bốn người: bố, mẹ, anh trai và tôi. Bây giờ anh trai làm việc ở nước ngoài, không ở nhà.|现在家里有几个人？|Bây giờ trong nhà có mấy người?|五个;三个;四个|năm;ba;bốn|B|ji|family|Nhà bốn người nhưng 哥哥不在家, nên bây giờ còn ba người.
 L4|今天商店里人很多，东西很便宜。我买了很多水果，没有买衣服。|Hôm nay trong cửa hàng rất đông, đồ rất rẻ. Tôi mua nhiều trái cây, không mua quần áo.|说话人买了什么？|Người nói đã mua gì?|水果;衣服;面包|trái cây;quần áo;bánh mì|A|le|shop|买了很多水果 là đã mua. 没有买衣服 là không mua.
 R1P|windowsnow;mansing;taxicall;girlsleepy;tablecup;class
 R1E|桌子上有一个杯子和两本书。|Trên bàn có một cái cốc và hai quyển sách.|E
 R1|同学们正在上课。|Các bạn học sinh đang trong giờ học.|F|prog|school|上课 là đang trong giờ học, hình có thầy và học sinh.
-R1|她坐在出租车里打电话。|Cô ấy ngồi trong taxi gọi điện thoại.|C|zai|trans|出租车 và 打电话 phải cùng có trong hình.
+R1|她在出租车里打电话。|Cô ấy đang gọi điện thoại trong taxi.|C|zai|trans|出租车 và 打电话 phải cùng có trong hình.
 R1|你看，外边下雪了，真漂亮！|Bạn xem, bên ngoài tuyết rơi rồi, đẹp thật!|A|newle|weather|外边下雪了: nhìn qua cửa sổ thấy tuyết.
-R1|哥哥唱歌很好听。|Anh trai hát rất hay.|B|hen|family|唱歌 là hát.
+R1|哥哥在唱歌，真好听！|Anh trai đang hát, hay thật!|B|prog|family|唱歌 là hát.
 R1|妹妹不想吃饭，她想睡觉。|Em gái không muốn ăn cơm, em ấy muốn ngủ.|D|xiang|daily|想睡觉 là muốn ngủ, bát cơm vẫn để đó.
-R2O|我们三个人。;我生病了，在家休息。;我想在家看电视。;在那个椅子上。;您看看这件吧。;他不在，他去上课了。|Chúng tôi ba người.;Tôi bị ốm, nghỉ ở nhà.;Tôi muốn ở nhà xem tivi.;Ở trên cái ghế kia.;Chị xem thử chiếc này đi.;Thầy không có ở đây, thầy đi dạy rồi.
+R2O|我们三个人。;我生病了，在家休息。;我想在家看电视。;在那个椅子上。;您看一下这件吧。;他不在，他去上课了。|Chúng tôi ba người.;Tôi bị ốm, nghỉ ở nhà.;Tôi muốn ở nhà xem tivi.;Ở trên cái ghế kia.;Chị xem thử chiếc này đi.;Thầy không có ở đây, thầy đi dạy rồi.
 R2E|喂，请问王老师在吗？|A lô, xin hỏi thầy Vương có ở đó không?|F
 R2|你看见我的手机了吗？|Bạn có thấy điện thoại của tôi không?|D|lema|daily|Tìm đồ thì câu đáp hợp lý là nơi chốn: 在椅子上.
 R2|这件衣服有点儿小。|Chiếc áo này hơi nhỏ.|E|yidianr|shop|Áo hơi nhỏ, người bán mời xem chiếc khác: 这件.
@@ -245,7 +245,7 @@ R3|今天我（）忙，明天见吧。|Hôm nay tôi hơi bận, ngày mai gặ
 R3|今天太晚了，你明天（）来吧。|Hôm nay muộn quá rồi, ngày mai bạn lại đến nhé.|B|ba|time|再 + động từ là làm lại vào lúc sau.
 R3|你（）字不会写？|Bạn không biết viết những chữ nào?|C|wh|school|哪些 + danh từ hỏi những cái nào.
 R3|飞机下午五点（）。|Máy bay năm giờ chiều đến.|E|dian|trans|Thời gian + động từ: 五点到.
-R4|王女士，您好！您买的电脑今天下午到，请您三点在家。谢谢！|Chào bà Vương! Máy tính bà mua chiều nay đến, xin bà có mặt ở nhà lúc ba giờ. Cảm ơn!|电脑什么时候到？|Khi nào máy tính đến?|今天上午;今天下午;明天下午|sáng nay;chiều nay;chiều mai|B|time|shop|今天下午到 là chiều nay đến.
+R4|王女士，您好！您的新电脑今天下午到，请您三点在家。谢谢！|Chào bà Vương! Máy tính mới của bà chiều nay đến, xin bà có mặt ở nhà lúc ba giờ. Cảm ơn!|电脑什么时候到？|Khi nào máy tính đến?|今天上午;今天下午;明天下午|sáng nay;chiều nay;chiều mai|B|time|shop|今天下午到 là chiều nay đến.
 R4|我的大学同学小李现在是医生。他工作很忙，晚上也不休息。|Bạn đại học của tôi là Tiểu Lý bây giờ là bác sĩ. Cậu ấy làm việc rất bận, buổi tối cũng không nghỉ.|小李怎么样？|Tiểu Lý thế nào?|很忙;生病了;没有工作|rất bận;bị ốm;không có việc làm|A|ye|work|工作很忙 là công việc rất bận. Cậu ấy là bác sĩ, không phải người bệnh.
 R4|我家有一只猫和一只狗。猫两岁，狗三岁。猫爱睡觉，狗爱玩。|Nhà tôi có một con mèo và một con chó. Mèo hai tuổi, chó ba tuổi. Mèo thích ngủ, chó thích chơi.|猫怎么样？|Con mèo thế nào?|三岁了;爱玩;爱睡觉|ba tuổi rồi;thích chơi;thích ngủ|C|sui|family|猫爱睡觉. 三岁 và 爱玩 là của con chó.
 R4|星期六上午我在家看书，下午和同学去看电影，晚上去饭店吃饭。|Sáng thứ Bảy tôi ở nhà đọc sách, chiều đi xem phim với bạn học, tối đi nhà hàng ăn cơm.|说话人星期六下午做什么？|Chiều thứ Bảy người nói làm gì?|看电影;看书;吃饭|xem phim;đọc sách;ăn cơm|A|time|daily|下午 đi với 看电影. Đọc kỹ từng buổi.

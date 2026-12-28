@@ -2,8 +2,8 @@
    a = attempts {id: {t: test, m: mode, at, ans: 40 letters, sec}}, live = the test being taken now. */
 const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, render, BY, pref, setPref, hasGrammar }) => {
   const PARTS = [
-    ['L1', 'Nghe', '第一部分', 'Nghe rồi chọn hình đúng.'], ['L2', 'Nghe', '第二部分', 'Nghe câu hỏi rồi chọn câu trả lời phù hợp.'],
-    ['L3', 'Nghe', '第三部分', 'Nghe hội thoại ngắn rồi chọn hình phù hợp, A đến F.'], ['L4', 'Nghe', '第四部分', 'Nghe một đoạn ngắn và một câu hỏi, rồi chọn đáp án đúng.'],
+    ['L1', 'Nghe', '第一部分', 'Nghe cụm từ rồi chọn hình đúng.', '听短语，选择正确图片，每题听两次。'], ['L2', 'Nghe', '第二部分', 'Nghe câu hỏi rồi chọn câu trả lời đúng.', '听问题，选择正确回答，每题听两次。'],
+    ['L3', 'Nghe', '第三部分', 'Nghe hội thoại ngắn rồi chọn hình phù hợp nhất, A đến F.', '听对话，选择最匹配的图片，每题听两次。'], ['L4', 'Nghe', '第四部分', 'Nghe một đoạn ngắn và một câu hỏi, rồi chọn đáp án đúng.', '听句子和问题，选择正确答案，每题听两次。'],
     ['R1', 'Đọc', '第一部分', 'Đọc câu rồi chọn hình phù hợp, A đến F.'], ['R2', 'Đọc', '第二部分', 'Chọn câu trả lời cho từng câu hỏi, A đến F.'],
     ['R3', 'Đọc', '第三部分', 'Chọn từ đúng để điền vào chỗ trống, A đến F.'], ['R4', 'Đọc', '第四部分', 'Đọc đoạn ngắn rồi trả lời câu hỏi có dấu ★.']];
   const NAMES = ['Nghe 1: chọn hình', 'Nghe 2: chọn câu trả lời', 'Nghe 3: hội thoại và hình', 'Nghe 4: nghe hiểu', 'Đọc 1: câu và hình', 'Đọc 2: hỏi và đáp', 'Đọc 3: điền từ', 'Đọc 4: đọc hiểu'];
@@ -34,16 +34,18 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
   const partOf = i => Math.floor(i / 5);
 
   /* ---------- characters with pinyin above each word, as in the Level 1 paper ---------- */
-  const EXTRA = { 说话人: 'shuōhuàrén', 小月: 'Xiǎoyuè', 大明: 'Dàmíng', 小李: 'Xiǎo Lǐ', 小白: 'Xiǎobái', 王: 'Wáng', 杯: 'bēi', 哪国人: 'nǎ guó rén', 只: 'zhī', 打电话: 'dǎ diànhuà' };
+  const EXTRA = { 说话人: 'shuōhuàrén', 小月: 'Xiǎoyuè', 大明: 'Dàmíng', 小李: 'Xiǎo Lǐ', 小白: 'Xiǎobái', 王: 'Wáng', 杯: 'bēi', 哪国人: 'nǎ guó rén', 只: 'zhī', 打电话: 'dǎ diànhuà', 做饭: 'zuò fàn', 下雨: 'xià yǔ', 没事: 'méi shì', 一下: 'yíxià' };
   const pin = w => EXTRA[w] || (BY().get(w)?.[1] || '').split(' ').reduce((a, b) => a + (a && /^[aeoāáǎàēéěèōóǒò]/i.test(b) ? '’' : '') + b, '');
+  const syl = w => EXTRA[w]?.split(' ')[0] || (BY().get(w)?.[1] || '').split(' ')[0];
   const has = { has: w => !!EXTRA[w] || BY().has(w) };
   function words(t) { const out = []; for (let i = 0; i < t.length;) { let n = 5; while (n > 0 && !has.has(t.substr(i, n))) n--; out.push(t.substr(i, n || 1)); i += n || 1; } return out; }
   function rub(t, gap = '') {
     let start = /[，。？！]/.test(t);                                    // a sentence starts with a capital, a word does not
-    return `<span class="rb" lang="zh">${words(t).map(w => {
+    const ws = words(t), four = w => w && /[àèìòùǜ]/.test(syl(w));            // 不 and 一 are written as they sound, as in the sample paper: bú huì, yí gè, yì běn
+    return `<span class="rb" lang="zh">${ws.map((w, i) => {
       if (w === '（') return '<span class="gap">（'; if (w === '）') return `${gap ? rub(gap) : '<i></i>'}）</span>`;
       if (!has.has(w)) { if (/[。？！]/.test(w)) start = true; return w; }
-      let p = pin(w); if (start) { p = p[0].toUpperCase() + p.slice(1); start = false; } return `<ruby>${w}<rt>${p}</rt></ruby>`;
+      let p = pin(w); const nx = has.has(ws[i + 1] || '') ? ws[i + 1] : ''; if (w === '不' && four(nx)) p = 'bú'; if (w === '一' && nx && !/[十期第]/.test(ws[i - 1] || '') && !/^[号月十]/.test(nx)) p = four(nx) || nx === '个' ? 'yí' : 'yì'; if (start) { p = p[0].toUpperCase() + p.slice(1); start = false; } return `<ruby>${w}<rt>${p}</rt></ruby>`;
     }).join('')}</span>`;
   }
 
@@ -119,7 +121,7 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
   function example(p, q) {
     const body = p[0] === 'L' ? listen(q.id, 'ghost') : rub(q.text) + (q.ask ? `<p class="star">★ ${rub(q.ask)}</p>` : '');
     const opts = q.pics || q.opts ? `<div class="mopts ${q.pics ? 'mpics' : ''}">${(q.pics || q.opts).map((o, k) => `<div><b>${AF[k]}</b>${q.pics ? mockPic(o) : rub(o)}</div>`).join('')}</div>` : '';
-    return `<div class="mex"><p class="small" lang="zh">示例</p>${body}${opts}<p class="small"><span lang="zh">正确答案：</span><b>${q.ans}</b></p></div>`;
+    return `<div class="mex"><p class="small" lang="zh">例如：</p>${body}${opts}<p class="small"><span lang="zh">正确答案：</span><b>${q.ans}</b></p></div>`;
   }
   function question(q, t, l) {
     const p = q.p, on = l.flag.includes(q.i);
@@ -133,9 +135,9 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
       <label>Họ và tên<input id="mname" maxlength="40" autocomplete="name" value="${esc(l.name)}"></label>
       <div class="row small"><span>Số báo danh <b>${esc(l.no)}</b></span><span>Đề <b>${no2(l.n)}</b></span><span>40 câu, 200 điểm</span></div>
       <ul class="pats"><li>Mỗi câu nghe được mở tối đa 2 lần.</li><li>Bấm vào đáp án để chọn, bấm lại để bỏ. Bài được lưu tự động.</li><li>Thoát ra thì đồng hồ vẫn chạy. Hết giờ, bài tự nộp.</li></ul><button class="btn">Vào làm bài</button></form></div>`;
-    const [p, kind, name, hint] = PARTS[l.part], qs = t.qs.slice(l.part * 5, l.part * 5 + 5), b = t.bank[p];
+    const [p, kind, name, hint, cn] = PARTS[l.part], qs = t.qs.slice(l.part * 5, l.part * 5 + 5), b = t.bank[p];
     return `<div class="mexam">${top(btn('mask', '', 'Nộp bài'))}
-      <div class="mgrid"><div><h1 class="sub"><span lang="zh">${p[0] === 'L' ? '听力' : '阅读'}</span> <span lang="zh">${name}</span></h1><p class="small mhint">${kind}, câu ${l.part * 5 + 1} đến ${l.part * 5 + 5}. ${hint}</p>${p[0] === 'L' && !exam ? `<div>${two('mslow', pref.slow, 'Tốc độ thường', 'Chậm')}</div>` : ''}
+      <div class="mgrid"><div><h1 class="sub"><span lang="zh">${p[0] === 'L' ? '听力' : '阅读'}</span> <span lang="zh">${name}</span></h1><p lang="zh">第 ${l.part * 5 + 1}～${l.part * 5 + 5} 题${cn ? '，' + cn : ''}</p><p class="small mhint">${hint}</p>${p[0] === 'L' && !exam ? `<div>${two('mslow', pref.slow, 'Tốc độ thường', 'Chậm')}</div>` : ''}
         ${example(p, t.ex[p])}${b ? bankView(b) : ''}${qs.map(q => question(q, t, l)).join('')}
         <div class="row two">${btn('mpart', l.part - 1, 'Phần trước', 'ghost', l.part === 0)}${l.part < 7 ? btn('mpart', l.part + 1, 'Phần tiếp') : btn('mask', '', 'Nộp bài')}</div></div>
       <aside class="fr"><p class="small" id="mcount">${answered(l)}/40 câu đã làm</p>${['Nghe', 'Đọc'].map((x, h) => `<div><p class="small">${x}</p><p class="mnav">${Array.from({ length: 20 }, (_, i) => i + h * 20).map(i => `<button class="${cell(l, i)}" data-act="mgo" data-k="${i}" aria-label="${cellName(l, i)}">${i + 1}</button>`).join('')}</p></div>`).join('')}<p class="small mkey"><i class="done"></i>đã làm <i class="flag"></i>đánh dấu</p></aside></div></div>`;
@@ -168,7 +170,7 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
   function result() {
     const a = S.mock.a[shown], t = test(a.t), [all, li, re] = score(a), miss = t.qs.filter(q => !right(a, q)), P = points(miss.map(q => [t, q])), list = filter === 'wrong' ? miss : t.qs;
     return `<div class="row mback">${btn('mhub', '', 'Tất cả đề', 'ghost')}${btn('mstart', a.t, 'Làm lại đề này')}</div>
-    <div class="bento"><section class="tile s5 teal"><span class="k">Mock Test ${no2(a.t)}</span><div class="num">${all}</div><p>trên 200 điểm, đúng ${40 - miss.length}/40 câu</p><p>${a.m === 'exam' ? 'Thi thật' : 'Luyện tập'}, ${date(a.at)}, làm trong ${clockText(a.sec)}</p></section>
+    <div class="bento"><section class="tile s5 teal"><span class="k">Mock Test ${no2(a.t)}</span><div class="num">${all}</div><p>trên 200 điểm, đúng ${40 - miss.length}/40 câu. ${all >= 120 ? 'Đạt' : 'Chưa đạt'} (cần 120).</p><p>${a.m === 'exam' ? 'Thi thật' : 'Luyện tập'}, ${date(a.at)}, làm trong ${clockText(a.sec)}</p></section>
       <section class="tile s7">${pr('Nghe', li, 100, ' điểm')}${pr('Đọc', re, 100, ' điểm')}<div class="mparts">${NAMES.map((n, p) => { const v = t.qs.filter(q => partOf(q.i) === p && right(a, q)).length; return `<span>${n}</span><b class="${v < 3 ? 'bad' : ''}">${v}/5</b>`; }).join('')}</div></section></div>
     ${miss.length ? `<div class="mcols"><section class="rail"><h2 class="gh">Ngữ pháp cần ôn</h2>${P.g.slice(0, 6).map(x => gram(x, n => `Sai ${n} câu`)).join('') || '<p class="in">Không có.</p>'}</section>
       <section class="rail"><h2 class="gh">Từ vựng cần ôn</h2><div class="in"><div class="words">${P.w.slice(0, 12).map(([w]) => `<div>${`<button class="say" data-say="${w}" aria-label="Nghe ${w}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg></button>`}<span><b lang="zh">${w}</b> <span class="small">${esc(pin(w))}</span></span><span>${esc(BY().get(w)?.[3] || '')}</span></div>`).join('')}</div></div></section></div>` : ''}
@@ -179,7 +181,7 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
     const parts = NAMES.map(() => [0, 0]), miss = []; for (const [, a] of all) { const t = test(a.t); for (const q of t.qs) { const p = parts[partOf(q.i)]; p[1]++; if (right(a, q)) p[0]++; else miss.push([t, q]); } }
     const P = points(miss), again = new Map; for (const [, q] of miss) again.set(q.id, (again.get(q.id) || 0) + 1);
     const twice = [...again].filter(x => x[1] > 1), g = P.g.filter(x => x[1] > 1).slice(0, 5), tp = P.t.filter(x => x[1] > 1).slice(0, 3);
-    return `<h2 class="mh">HSK 3.0 Level 1 – Mock Test</h2><p class="small mhint">Mỗi đề 40 câu: 20 câu nghe, 20 câu đọc, khoảng 40 phút, 200 điểm. Câu hỏi được soạn riêng theo cấu trúc đề HSK 3.0 cấp 1.</p>
+    return `<h2 class="mh">HSK 3.0 Level 1 – Mock Test</h2><p class="small mhint">Mỗi đề 40 câu: 20 câu nghe, 20 câu đọc, khoảng 40 phút, 200 điểm, đạt từ 120. Câu hỏi được soạn riêng theo đề mẫu chính thức HSK 3.0 cấp 1.</p>
     ${l ? `<section class="tile s12 next mresume"><div><span class="k">Đang làm</span><h2>Mock Test ${no2(l.n)}</h2><p class="small">${l.m === 'exam' ? 'Thi thật, đồng hồ vẫn đang chạy' : 'Luyện tập'}, ${answered(l)}/40 câu</p></div><div class="row">${btn('mdrop', '', dropping ? 'Bấm lần nữa để bỏ' : 'Bỏ bài này', 'ghost')}${btn('mresume', '', 'Làm tiếp')}</div></section>` : ''}
     <div class="rail">${sum.map((x, i) => `<div class="r item"><span><b>Mock Test ${no2(i + 1)}</b><span class="small">${x.last ? `Lần gần nhất ${x.last.s[0]}, cao nhất ${x.best}, đã làm ${x.mine.length} lần` : 'Chưa làm'}</span></span>${btn('mstart', i + 1, x.last ? 'Làm lại' : 'Vào thi', x.last ? 'ghost' : '', !!l)}</div>`).join('')}</div>
     ${all.length ? `<div class="mcols"><section class="tile"><h3>So sánh 5 đề</h3>${sum.map((x, i) => x.last ? `<div class="mcmp"><b>${no2(i + 1)}</b><div>${pr('Nghe', x.last.s[1], 100)}${pr('Đọc', x.last.s[2], 100)}</div><strong>${x.last.s[0]}</strong></div>` : `<div class="mcmp"><b>${no2(i + 1)}</b><p class="small">Chưa làm</p></div>`).join('')}<p class="small">Điểm của lần làm gần nhất.</p></section>

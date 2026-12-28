@@ -18,7 +18,7 @@ Word data: [Complete HSK Vocabulary](https://github.com/drkameleon/complete-hsk-
 
 The clips in `audio/v/` (one file per word group) were made with [Kokoro 82M v1.1](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (Apache 2.0). A text without a clip uses the voice of the device.
 
-The mock tests follow the structure in 新版HSK（1-6级）考试结构与样题示例 (汉考国际, December 2025). Every question was written for this app and uses the HSK 1 word list. Their pictures use [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), copyright (c) Microsoft Corporation, MIT.
+The mock tests follow the official Level 1 sample paper (HSK（一级）样卷) and syllabus on [chinesetest.cn](https://www.chinesetest.cn/syllabus): parts, instructions, pinyin style, two listens, 35 minutes and the pass mark of 120. Every question was written for this app and uses the HSK 1 word list. Their pictures use [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), copyright (c) Microsoft Corporation, MIT.
 
 Grammar topics were checked against the HSK 3.0 topic lists on [Laowai](https://laowaiapp.com/grammar/hsk/3.0/level-1/). Explanations, examples and questions were written for this app.
 
