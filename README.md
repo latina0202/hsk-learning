@@ -1,5 +1,7 @@
 # HSK 1 to 3 study app
 
+**Live app: [claude.ai/artifact/272fNoi4oQzPZfwi2tEfjc](https://claude.ai/artifact/272fNoi4oQzPZfwi2tEfjc)** (private: sign in to Claude with an account it is shared with)
+
 Plain HTML, CSS and JavaScript. Four tabs: Summary, HSK 1, HSK 2, HSK 3. Each level has Vocab, Grammar, Use cases and Homework.
 
 - `content.js`: grammar, situations, readings and exercises
