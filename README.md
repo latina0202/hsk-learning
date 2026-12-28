@@ -6,6 +6,7 @@ Plain HTML, CSS and JavaScript. Four tabs: Summary, HSK 1, HSK 2, HSK 3. Each le
 - `hsk1.js`: the 13 HSK 1 word groups. Each has words, measure words, grammar and a paragraph to write that reuses the earlier groups
 - `memory.js`: radical, memory tip and Hán Việt reading of each HSK 1 character, and an example for each word
 - `voice.js`, `audio/v/`: clear Mandarin clips and the text each one reads
+- `mock.js`: five HSK 1 mock tests, `mockpics.js`: their pictures, `mockui.js`: exam screen, results and progress, `audio/m/`: their recordings
 - `words.json`: `[hanzi, pinyin, English, Vietnamese, HSK 3.0 level, unit]`
 - `art.js`: every drawing, the tone curves and the word pictures
 - `app.js`, `app.css`, `index.html`: the app
@@ -16,6 +17,8 @@ Progress stays in the browser. Use the backup links on the Summary page to move 
 Word data: [Complete HSK Vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary), copyright (c) Yanis Zafirópulos, MIT. English meanings adapted from CC-CEDICT (CC BY-SA). Vietnamese meanings were written for this app.
 
 The clips in `audio/v/` (one file per word group) were made with [Kokoro 82M v1.1](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (Apache 2.0). A text without a clip uses the voice of the device.
+
+The mock tests follow the structure in 新版HSK（1-6级）考试结构与样题示例 (汉考国际, December 2025). Every question was written for this app and uses the HSK 1 word list. Their pictures use [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), copyright (c) Microsoft Corporation, MIT.
 
 Grammar topics were checked against the HSK 3.0 topic lists on [Laowai](https://laowaiapp.com/grammar/hsk/3.0/level-1/). Explanations, examples and questions were written for this app.
 
@@ -29,6 +32,6 @@ This repo is the source. The app people use is a private claude.ai page titled "
 4. Test `out.html`, including a backup saved by the previous version.
 5. Publish `out.html` to the same page as a new version, so the link stays the same. Keep its `db`, `user`, `downloads`, `tts`, `speech` and `sample` capabilities.
 
-The live page also has private recordings beside it (`audio/*.mp3`), named by a question's `aud` field (exam recording) and `clear` field (the same script in a clear voice). `audio/v/` must be beside the page too. Publishing only `index.html` keeps them. Without them, the browser voice reads the script.
+The live page also has private recordings beside it (`audio/*.mp3`), named by a question's `aud` field (exam recording) and `clear` field (the same script in a clear voice). `audio/v/` and `audio/m/` must be beside the page too. Publishing only `index.html` keeps them. Without them, the browser voice reads the script.
 
-Learners' progress is stored apart from the page. Keep it loading: do not rename the `hsk3-solo` storage key, the saved parts (`set`, `log`, `done`, `cards`, `pack-*`), exercise ids or grammar titles.
+Learners' progress is stored apart from the page. Keep it loading: do not rename the `hsk3-solo` storage key, the saved parts (`set`, `log`, `done`, `cards`, `mock`, `pack-*`), exercise ids or grammar titles. Saved mock attempts hold only answer letters, so do not reorder the questions in `mock.js`.

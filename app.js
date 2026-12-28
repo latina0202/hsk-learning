@@ -24,18 +24,20 @@ const btn = (act, k, text, cls = '', off) => `<button class="btn sm ${cls}" data
 /* ---------- state ----------
    card = [due day, interval, ease, reps, lapses, saved at]. reps 0 means not learned. */
 const KEY = 'hsk3-solo';
-const S = { set: { exam: iso(today() + 91), name: '' }, cards: {}, log: {}, done: {}, packs: {} };
+const S = { set: { exam: iso(today() + 91), name: '' }, cards: {}, log: {}, done: {}, packs: {}, mock: {} };
 const objects = o => ['set', 'cards', 'log', 'done', 'packs'].every(k => o?.[k] && typeof o[k] === 'object' && !Array.isArray(o[k]));
 let WORDS = [], BY = new Map(), D, ui = { open: '', draft: '' }, view = 'summary', level = 1, part = 'vocab';
 function load(o) {
   S.set = { exam: isDate(o.set.exam) ? o.set.exam : S.set.exam, name: String(o.set.name || ''), t: +o.set.t || 0 };
   for (const k of ['cards', 'log', 'done', 'packs']) S[k] = o[k];
+  S.mock = o.mock && typeof o.mock === 'object' ? o.mock : {};
   for (const p of Object.values(S.packs)) if (!p.level && !p.gone) {               // material saved by the first version of the app
     p.level = 3; p.title ||= 'Earlier material';
     if (p.type === 'grammar') p.grammar = p.items;
     if (p.type === 'exercise') p.ex = p.items.map(x => ({ ...x, kind: { reading: 'read', dialogue: 'use', mock: 'test' }[x.kind] || 'test' }));
   }
 }
+const local = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* save() reports it */ } };
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { if (!cloud && !save.warned) toast('This browser is not saving progress. Save a backup before you close.'); save.warned = true; }
   if (cloud) { clearTimeout(save.t); save.t = setTimeout(push, 1500); }
@@ -43,7 +45,7 @@ function save() {
 /* On a claude.ai page, progress is also kept in the viewer's private storage, one document per part.
    Every write reads and merges first, so two devices never erase each other. */
 let cloud = null, downloads = null, tts = null, sample = null, pushing = false;
-const PARTS_SAVED = () => ({ set: S.set, log: S.log, done: S.done, cards: S.cards, ...Object.fromEntries(Object.entries(S.packs).filter(([id]) => !window.HSK_PACKS?.[id] || S.packs[id].gone).map(([id, p]) => ['pack-' + id, p])) });
+const PARTS_SAVED = () => ({ set: S.set, log: S.log, done: S.done, cards: S.cards, mock: S.mock, ...Object.fromEntries(Object.entries(S.packs).filter(([id]) => !window.HSK_PACKS?.[id] || S.packs[id].gone).map(([id, p]) => ['pack-' + id, p])) });
 const sent = {};
 function merge(n, o) {
   if (!o || typeof o !== 'object') return;
@@ -51,6 +53,7 @@ function merge(n, o) {
   else if (n === 'log') { for (const d in o) S.log[d] = { ...S.log[d], ...o[d] }; }
   else if (n === 'done') { for (const k in o) S.done[k] = Math.max(S.done[k] || 0, o[k]); }
   else if (n === 'cards') { for (const h in o) if (!S.cards[h] || o[h][5] > S.cards[h][5]) S.cards[h] = o[h]; }
+  else if (n === 'mock') Mock.merge(o);
   else if (n.startsWith('pack-')) { const k = n.slice(5); if (!S.packs[k] || (o.t || 0) > (S.packs[k].t || 0)) S.packs[k] = o; }
 }
 async function push() {
@@ -210,15 +213,17 @@ const PAGE = {
     + d.units.map(u => u.g ? row('', u.title, 'Words quiz, then the paragraph', btn('homework', level + '/' + u.id, 'Quiz' + (isDone('w:' + u.id) ? ' ✓' : ''), 'ghost') + btn('write', level + '/' + u.id, 'Write' + (isDone('p:' + u.id) ? ' ✓' : ''), 'ghost', !canWrite(u))) : row('', u.title, `Words, ${plural(Math.min(12, u.words.length), 'question')}`, (isDone('w:' + u.id) ? tick : '') + btn('homework', level + '/' + u.id, 'Open', 'ghost'))).join('')
 };
 const levelPage = () => `<div class="head lvh"><h1>HSK ${level}</h1><button class="btn ghost sm" data-act="add">Add material</button></div>
-  <nav class="parts" aria-label="HSK ${level} sections">${PARTS.map(([p, name]) => `<a href="#${level}-${p}" ${p === part ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
-  <div class="${part === 'use' ? 'cards' : 'rail'}">${PAGE[part](D[level])}</div>`;
+  <nav class="parts" aria-label="HSK ${level} sections">${PARTS.map(([p, name]) => `<a href="#${level}-${p}" ${p === part ? 'aria-current="page"' : ''}>${name}</a>`).join('')}${level === 1 ? `<a href="#1-mock" ${part === 'mock' ? 'aria-current="page"' : ''}>Mock Test</a>` : ''}</nav>
+  ${part === 'mock' ? Mock.page() : `<div class="${part === 'use' ? 'cards' : 'rail'}">${PAGE[part](D[level])}</div>`}`;
 function render() {
-  build(); $('#main').innerHTML = view === 'summary' ? summary() : levelPage();
+  build(); const taking = view === 'level' && part === 'mock' && Mock.running(); document.body.classList.toggle('taking', taking);
+  $('#main').innerHTML = view === 'summary' ? summary() : taking ? Mock.page() : levelPage();
   document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.v === (view === 'summary' ? 's' : String(level))) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 function route() {
   const [l, p] = location.hash.slice(1).split('-'); view = D[l] ? 'level' : 'summary';
-  if (view === 'level') { level = +l; part = PAGE[p] ? p : 'vocab'; }
+  if (view === 'level') { level = +l; part = PAGE[p] || (p === 'mock' && level === 1) ? p : 'vocab'; }
+  if (view !== 'level' || part !== 'mock') Mock.leave();
   render(); scrollTo(0, 0);
 }
 
@@ -475,8 +480,12 @@ let theme = 'light';
 new MutationObserver(() => { if (document.documentElement.dataset.theme !== theme) document.documentElement.dataset.theme = theme; }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 const setTheme = t => { theme = t; document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light' : 'Dark'; $('#theme').setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); try { localStorage.setItem(KEY + '-theme', t); } catch { /* optional */ } };
 
+/* ---------- mock tests (mockui.js) ---------- */
+const Mock = MOCK({ S, esc, two, player, save, local, touch, toast, show, close: () => { if (dlg.open) dlg.close(); }, render, BY: () => BY, pref, setPref, hasGrammar: t => D[1].grammar.some(g => g.t === t) });
+
 /* ---------- events ---------- */
 const A = {
+  ...Mock.actions,
   close: () => dlg.close(), checkin: () => { touch(); render(); }, review: () => cards(shuffle(due()).slice(0, 40)), learn: k => { const q = unitOf(k).words.filter(w => !learned(w[0])).slice(0, 10); if (q.length) cards(q, k); },
   write, wcheck: () => { R.seen = true; touch(); writing(); }, wagain: () => { R.seen = false; R.ai?.abort(); R.fix = ''; writing(); }, wfix: fix, wdone: () => { markDone('p:' + R.u.id); touch(); dlg.close(); toast('Đã lưu bài viết'); },
   slow: v => { setPref('slow', !!v); quiz(); }, exam: v => { setPref('exam', !!v); player.pause(); quiz(); },
@@ -498,7 +507,7 @@ document.addEventListener('toggle', e => {                    // one open row at
   const d = e.target; if (!d.matches?.('details.r')) return;
   if (d.open) { preload([...d.querySelectorAll('[data-say]')].map(e => e.dataset.say)); ui.open = d.dataset.id; document.querySelectorAll('details.r[open]').forEach(x => { if (x !== d) x.open = false; }); } else if (ui.open === d.dataset.id) ui.open = '';
 }, true);
-document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'addf') add(); if (e.target.id === 'setf') { S.set = { exam: isDate($('#exam').value) ? $('#exam').value : S.set.exam, name: $('#name').value.trim(), t: Date.now() }; save(); dlg.close(); } });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'minfo') Mock.enter(); if (e.target.id === 'addf') add(); if (e.target.id === 'setf') { S.set = { exam: isDate($('#exam').value) ? $('#exam').value : S.set.exam, name: $('#name').value.trim(), t: Date.now() }; save(); dlg.close(); } });
 document.addEventListener('input', e => { if (e.target.id === 'wtext') draft(R.k, e.target.value); if (e.target.id === 'atext') ui.draft = e.target.value; if (e.target.id === 'atitle') ui.title = e.target.value; });
 document.addEventListener('change', e => { if (e.target.id === 'restore' && e.target.files[0]) restore(e.target.files[0]); });
 document.addEventListener('keydown', e => {
