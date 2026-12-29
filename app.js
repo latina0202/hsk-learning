@@ -96,7 +96,7 @@ function build() {
   BY = new Map(WORDS.map(w => [w[0], w]));
   for (const l of [1, 2, 3]) {
     const mine = packs.filter(([, p]) => p.level === l);
-    const units = GROUPED[l] ? GROUPED[l].map((g, i) => ({ id: 'a' + (i + 1), n: i, g, title: `${i + 1}. ${g.t}`, words: g.w.split(' ').map(h => BY.get(h)) })) : UNITS[l].map(u => ({ id: String(u), title: THEMES[u], words: WORDS.filter(w => w[5] === u) }));
+    const units = GROUPED[l] ? GROUPED[l].map((g, i) => ({ id: 'ab'[l - 1] + (i + 1), n: i, g, title: `${i + 1}. ${g.t}`, words: g.w.split(' ').map(h => BY.get(h)) })) : UNITS[l].map(u => ({ id: String(u), title: THEMES[u], words: WORDS.filter(w => w[5] === u) }));
     for (const [id, p] of mine) if (p.words?.length) units.push({ id: 'p' + id, title: p.title, words: p.words.map(x => { if (!BY.has(x.h)) BY.set(x.h, [x.h, x.py || '', x.en || x.vi, x.vi || x.en, l, 0]); return BY.get(x.h); }) });
     const ex = [...EXERCISES.filter(x => x.l === l), ...mine.flatMap(([id, p]) => (p.ex || []).map((x, i) => ({ ...x, id: id + '-' + i })))];
     D[l] = { units, words: [...new Set(units.flatMap(u => u.words))], use: ex.filter(x => x.kind === 'use'), home: ex.filter(x => x.kind !== 'use'),
@@ -200,7 +200,7 @@ function frames(u, a, b) {
   return `<section class="fr"><h3>1. Từ vựng</h3><div class="row">${a < b ? btn('learn', k, `Học ${Math.min(10, b - a)} từ`) : ''}${btn('homework', k, a < b ? 'Tôi biết rồi, kiểm tra' : 'Kiểm tra lại', 'ghost')}</div><p class="small">Bấm vào một từ để xem bộ thủ, cách nhớ và ví dụ.</p><div class="words">${wordRows(u.words)}</div></section>
   <section class="fr"><h3>2. Lượng từ</h3>${u.g.m.map(([h, py, use, zh, zpy, vi]) => `<div class="mw"><span class="mz" lang="zh">${h}</span><div><b>${py}</b> <span class="small">${use}</span><p><span class="zh" lang="zh">${zh}</span></p><p class="small">${zpy}. ${vi[0].toUpperCase() + vi.slice(1)}.</p></div>${say(zh)}</div>`).join('')}</section>
   <section class="fr"><h3>3. Ngữ pháp</h3>${u.g.g.map(([t, pat, use, vi]) => { const g = gram(t); return `<div class="gp"><b lang="zh-Hans">${pat}</b><p>${use}</p><div class="line">${say(g.zh)}<div><p class="zh" lang="zh">${esc(g.zh)}</p><p class="small">${esc(g.py)}<br>${vi}</p></div></div>${btn('gtest', t, isDone('g:' + t) ? 'Đã xong, làm lại' : 'Làm thử một câu', 'ghost')}</div>`; }).join('')}</section>
-  <section class="fr"><h3>4. Viết đoạn văn</h3><p class="small">${u.n ? `Dùng từ của nhóm 1 đến nhóm ${u.n + 1}.` : 'Dùng từ của nhóm 1.'} ${open ? '' : `Học xong ${plural(b, 'từ').replace('từs', 'từ')} ở trên để mở bài viết.`}</p><div>${btn('write', k, isDone('p:' + u.id) ? 'Viết lại' : 'Viết đoạn văn', '', !open)}</div></section>`;
+  <section class="fr"><h3>4. Viết đoạn văn</h3><p class="small">${level > 1 ? 'Dùng từ HSK 1 và ' : 'Dùng '}từ của nhóm 1${u.n ? ` đến nhóm ${u.n + 1}` : ''}. ${open ? '' : `Học xong ${plural(b, 'từ').replace('từs', 'từ')} ở trên để mở bài viết.`}</p><div>${btn('write', k, isDone('p:' + u.id) ? 'Viết lại' : 'Viết đoạn văn', '', !open)}</div></section>`;
 }
 const PAGE = {
   vocab: d => d.units.map(u => { const a = u.words.filter(w => learned(w[0])).length, b = u.words.length;
@@ -213,16 +213,16 @@ const PAGE = {
     + d.units.map(u => u.g ? row('', u.title, 'Words quiz, then the paragraph', btn('homework', level + '/' + u.id, 'Quiz' + (isDone('w:' + u.id) ? ' ✓' : ''), 'ghost') + btn('write', level + '/' + u.id, 'Write' + (isDone('p:' + u.id) ? ' ✓' : ''), 'ghost', !canWrite(u))) : row('', u.title, `Words, ${plural(Math.min(12, u.words.length), 'question')}`, (isDone('w:' + u.id) ? tick : '') + btn('homework', level + '/' + u.id, 'Open', 'ghost'))).join('')
 };
 const levelPage = () => `<div class="head lvh"><h1>HSK ${level}</h1><button class="btn ghost sm" data-act="add">Add material</button></div>
-  <nav class="parts" aria-label="HSK ${level} sections">${PARTS.map(([p, name]) => `<a href="#${level}-${p}" ${p === part ? 'aria-current="page"' : ''}>${name}</a>`).join('')}${level === 1 ? `<a href="#1-mock" ${part === 'mock' ? 'aria-current="page"' : ''}>Mock Test</a>` : ''}</nav>
-  ${part === 'mock' ? Mock.page() : `<div class="${part === 'use' ? 'cards' : 'rail'}">${PAGE[part](D[level])}</div>`}`;
+  <nav class="parts" aria-label="HSK ${level} sections">${PARTS.map(([p, name]) => `<a href="#${level}-${p}" ${p === part ? 'aria-current="page"' : ''}>${name}</a>`).join('')}${level < 3 ? `<a href="#${level}-mock" ${part === 'mock' ? 'aria-current="page"' : ''}>Mock Test</a>` : ''}</nav>
+  ${part === 'mock' ? Mock.page(level) : `<div class="${part === 'use' ? 'cards' : 'rail'}">${PAGE[part](D[level])}</div>`}`;
 function render() {
   build(); const taking = view === 'level' && part === 'mock' && Mock.running(); document.body.classList.toggle('taking', taking);
-  $('#main').innerHTML = view === 'summary' ? summary() : taking ? Mock.page() : levelPage();
+  $('#main').innerHTML = view === 'summary' ? summary() : taking ? Mock.page(level) : levelPage();
   document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.v === (view === 'summary' ? 's' : String(level))) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 function route() {
   const [l, p] = location.hash.slice(1).split('-'); view = D[l] ? 'level' : 'summary';
-  if (view === 'level') { level = +l; part = PAGE[p] || (p === 'mock' && level === 1) ? p : 'vocab'; }
+  if (view === 'level') { level = +l; part = PAGE[p] || (p === 'mock' && level < 3) ? p : 'vocab'; }
   if (view !== 'level' || part !== 'mock') Mock.leave();
   render(); scrollTo(0, 0);
 }
@@ -332,10 +332,11 @@ const han = t => t.replace(/\d+/g, s => { const n = +s, d = '零一二三四五�
 function split(t, words) { const out = new Set(); for (let i = 0; i < t.length;) { let n = 4; while (n > 0 && !words.has(t.substr(i, n))) n--; if (n) out.add(t.substr(i, n)); i += n || 1; } return [...out]; }
 function write(k) {
   const u = unitOf(k), G = GROUPED[u.l], at = new Map(Object.keys(NAMES).map(n => [n, 99])), info = { ...NAMES };
+  for (let l = 1; l < u.l; l++) GROUPED[l].forEach(g => { g.w.split(' ').forEach(h => at.set(h, -1)); g.m.forEach(m => at.set(m[0], -1)); });    // lower levels count as known
   G.forEach((g, i) => g.w.split(' ').forEach(h => { at.set(h, i); info[h] = [BY.get(h)[1], BY.get(h)[3]]; }));
   G.forEach((g, i) => g.m.forEach(m => { if (!at.has(m[0]) || at.get(m[0]) > i) at.set(m[0], i); info[m[0]] ||= [m[1], m[2]]; }));
   const text = u.g.p.map(p => p[1]).join(''), used = split(text, at);
-  R = { mode: 'write', k, u, text, need: used.filter(h => at.get(h) <= u.n), given: used.filter(h => at.get(h) > u.n), info, at, seen: false, fix: '' }; writing();
+  R = { mode: 'write', k, u, text, need: used.filter(h => at.get(h) >= 0 && at.get(h) <= u.n), given: used.filter(h => at.get(h) > u.n), info, at, seen: false, fix: '' }; writing();
 }
 const chip = h => `<span><b lang="zh">${h}</b> ${esc(R.info[h][0])}, ${esc(R.info[h][1])}</span>`;
 function writing() {
@@ -481,7 +482,7 @@ new MutationObserver(() => { if (document.documentElement.dataset.theme !== them
 const setTheme = t => { theme = t; document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light' : 'Dark'; $('#theme').setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); try { localStorage.setItem(KEY + '-theme', t); } catch { /* optional */ } };
 
 /* ---------- mock tests (mockui.js) ---------- */
-const Mock = MOCK({ S, esc, two, player, save, local, touch, toast, show, close: () => { if (dlg.open) dlg.close(); }, render, BY: () => BY, pref, setPref, hasGrammar: t => D[1].grammar.some(g => g.t === t) });
+const Mock = MOCK({ S, esc, two, player, save, local, touch, toast, show, close: () => { if (dlg.open) dlg.close(); }, render, BY: () => BY, pref, setPref, hasGrammar: t => [1, 2].some(l => D[l].grammar.some(g => g.t === t)) });
 
 /* ---------- events ---------- */
 const A = {
