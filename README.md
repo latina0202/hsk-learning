@@ -9,6 +9,7 @@ Plain HTML, CSS and JavaScript. Four tabs: Summary, HSK 1, HSK 2, HSK 3. Each le
 - `memory.js`: radical, memory tip and Hán Việt reading of each HSK 1 character, and an example for each word
 - `voice.js`, `audio/v/`: clear Mandarin clips and the text each one reads
 - `mock.js`, `mock2.js`: five HSK 1 and five HSK 2 mock tests, `mockpics.js`: their pictures, `mockui.js`: exam screen, results and progress, `audio/m/`: their recordings
+- `drill.js`: exam practice inside a word group (HSK 2, group 1 so far), in the same line format as `mock2.js`; each group has a clip file such as `audio/m/b1.js`
 - `words.json`: `[hanzi, pinyin, English, Vietnamese, HSK 3.0 level, unit]`
 - `art.js`: every drawing, the tone curves and the word pictures
 - `app.js`, `app.css`, `index.html`: the app
@@ -20,7 +21,7 @@ Word data: [Complete HSK Vocabulary](https://github.com/drkameleon/complete-hsk-
 
 The clips in `audio/v/` (one file per word group, `b0` to `b9` for HSK 2) were made with [Kokoro 82M v1.1](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (Apache 2.0). A text without a clip uses the voice of the device.
 
-The mock tests follow the official Level 1 and Level 2 sample papers (HSK（一级）样卷, HSK（二级）样卷) and syllabus on [chinesetest.cn](https://www.chinesetest.cn/syllabus): parts, instructions, pinyin style, two listens, time (35 and 55 minutes) and pass marks (120 of 200, 180 of 300). The papers do not give points for each question, so the app counts 100 for each section. Every question was written for this app and uses the word lists of its level. Their pictures use [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), copyright (c) Microsoft Corporation, MIT.
+The mock tests follow the official Level 1 and Level 2 sample papers (HSK（一级）样卷, HSK（二级）样卷) and syllabus on [chinesetest.cn](https://www.chinesetest.cn/syllabus): parts, instructions, pinyin style, two listens, time (35 and 55 minutes; HSK 2 has its own clock for each skill, listening 20, reading 25, writing 10, and a skill locks when it is over) and pass marks (120 of 200, 180 of 300). The papers do not give points for each question, so the app counts 100 for each section. Every question was written for this app and uses the word lists of its level. Their pictures use [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), copyright (c) Microsoft Corporation, MIT.
 
 Grammar topics were checked against the HSK 3.0 topic lists on [Laowai](https://laowaiapp.com/grammar/hsk/3.0/level-1/). Explanations, examples and questions were written for this app.
 

@@ -73,7 +73,7 @@ R5|小李，你下来的时候，请帮我拿一下桌子上的书，红色的�
 R5|我从小就喜欢画画儿，现在我是一名老师，教孩子们画画儿。|Tôi thích vẽ từ nhỏ, bây giờ tôi là giáo viên, dạy trẻ em vẽ.|说话人做什么工作？|Người nói làm nghề gì?|医生;学生;老师|bác sĩ;học sinh;giáo viên|C||work|一名老师 là một giáo viên.
 W1B|女;木;人;口;田;讠
 W1E|你们|các bạn|1⿰_门|C
-W1|妈妈|mẹ|0⿰_马|A||family|妈 = 女 (phụ nữ) + 马 (mǎ, cho âm).
+W1|妈|mẹ|0⿰_马|A||family|妈 = 女 (phụ nữ) + 马 (mǎ, cho âm).
 W1|说话|nói chuyện|0⿰_兑|F||school|说 có bộ 讠 (lời nói).
 W1|男人|đàn ông|0⿱_力|E||family|男 = 田 (ruộng) + 力 (sức): người làm ruộng.
 W1|喝茶|uống trà|0⿰_曷|D||food|喝 có bộ 口 (miệng).
@@ -289,7 +289,7 @@ R5|很多人喜欢晚上喝咖啡，但是我不喝。我一喝咖啡，晚上�
 R5|朋友送给我一只小狗，它是白色的，跑得很快。我每天下班都跟它一起玩。|Bạn tặng tôi một con chó nhỏ, nó màu trắng, chạy rất nhanh. Ngày nào tan làm tôi cũng chơi với nó.|小狗：|Con chó nhỏ:|是买的;是黑色的;跑得快|là mua;màu đen;chạy nhanh|C|two|daily|跑得很快. Chó được tặng và màu trắng.
 W1B|亻;艹;讠;父;又;禾
 W1E|他们|họ|0⿰_也|A
-W1|爸爸|bố|0⿱_巴|D||family|爸 = 父 (cha) + 巴 (bā, cho âm).
+W1|爸|bố|0⿱_巴|D||family|爸 = 父 (cha) + 巴 (bā, cho âm).
 W1|喜欢|thích|1⿰_欠|E||daily|欢 = 又 + 欠.
 W1|喝茶|uống trà|1⿱_余|B||food|茶 có bộ 艹 (cỏ, cây) ở trên.
 W1|汉语|tiếng Trung|1⿰_吾|C||school|语 có bộ 讠 (lời nói).

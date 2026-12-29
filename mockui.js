@@ -1,5 +1,5 @@
 /* HSK 3.0 Level 1 and Level 2 mock tests: exam screen, results and progress. It gets its helpers from app.js and stores everything in S.mock:
-   a = attempts {id: {t: test, m: mode, at, ans: one character a question, sec}}, live = the test being taken now. Tests 1 to 5 are Level 1, 6 to 10 are Level 2. */
+   a = attempts {id: {t: test, m: mode, at, ans: one character a question, sec}}, live = the test being taken now. d = exam practice of the word groups {group/skill: {at, ans}}. Tests 1 to 5 are Level 1, 6 to 10 are Level 2. */
 const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, render, BY, pref, setPref, hasGrammar }) => {
   const PARTS1 = [
     ['L1', 'Nghe', '第一部分', 'Nghe cụm từ rồi chọn hình đúng.', '听短语，选择正确图片，每题听两次。'], ['L2', 'Nghe', '第二部分', 'Nghe câu hỏi rồi chọn câu trả lời đúng.', '听问题，选择正确回答，每题听两次。'],
@@ -13,11 +13,13 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
     ['W1', 'Viết', '第一部分', 'Mỗi từ có một chữ thiếu một bộ phận (khung nét đứt). Chọn bộ phận đúng, A đến F.'], ['W2', 'Viết', '第二部分', 'Viết chữ Hán đúng với pinyin trong ngoặc. Bạn cần bàn phím gõ tiếng Trung (pinyin hoặc viết tay).']];
   const NAMES1 = ['Nghe 1: chọn hình', 'Nghe 2: chọn câu trả lời', 'Nghe 3: hội thoại và hình', 'Nghe 4: nghe hiểu', 'Đọc 1: câu và hình', 'Đọc 2: hỏi và đáp', 'Đọc 3: điền từ', 'Đọc 4: đọc hiểu'];
   const NAMES2 = ['Nghe 1: chọn hình', 'Nghe 2: hội thoại và hình (6–10)', 'Nghe 2: hội thoại và hình (11–15)', 'Nghe 3: hội thoại ngắn', 'Nghe 3: hội thoại dài', 'Đọc 1: câu và hình', 'Đọc 2: điền từ', 'Đọc 3: ghép câu (36–40)', 'Đọc 3: ghép câu (41–45)', 'Đọc 4: đọc hiểu', 'Viết 1: bộ phận của chữ', 'Viết 2: viết chữ'];
-  /* secs = the sections: name, Chinese name, first question, number of questions, points a question */
+  /* secs = the sections: name, Chinese name, first question, number of questions, points a question, seconds. With seconds, each section has its own clock
+     and locks when it is handed in or its time is over: listening 17 + 3 minutes to check, reading 25, writing 10. */
   const LV = {
     1: { parts: PARTS1, names: NAMES1, tests: MOCK_TESTS, ex: MOCK_EXAMPLES, exId: 0, n: 40, time: 2100, max: 200, pass: 120, cn: '一', secs: [['Nghe', '听力', 0, 20, 5], ['Đọc', '阅读', 20, 20, 5]], sum: '20 câu nghe, 20 câu đọc, khoảng 40 phút' },
-    2: { parts: PARTS2, names: NAMES2, tests: MOCK2_TESTS, ex: MOCK2_EXAMPLES, exId: 20, n: 60, time: 3300, max: 300, pass: 180, cn: '二', secs: [['Nghe', '听力', 0, 25, 4], ['Đọc', '阅读', 25, 25, 4], ['Viết', '书写', 50, 10, 10]], sum: '25 câu nghe, 25 câu đọc, 10 câu viết, khoảng 60 phút' }
+    2: { parts: PARTS2, names: NAMES2, tests: MOCK2_TESTS, ex: MOCK2_EXAMPLES, exId: 20, n: 60, time: 3300, max: 300, pass: 180, cn: '二', secs: [['Nghe', '听力', 0, 25, 4, 1200], ['Đọc', '阅读', 25, 25, 4, 1500], ['Viết', '书写', 50, 10, 10, 600]], sum: '25 câu nghe, 25 câu đọc, 10 câu viết, khoảng 60 phút' }
   };
+  const secTime = (L, k) => L.secs[k][5] || L.time, timed = l => !!cfg(l.n).secs[0][5];
   const lvOf = t => t > 5 ? 2 : 1, num = t => (t - 1) % 5 + 1, cfg = t => LV[lvOf(t)], secOf = (L, i) => L.secs.findIndex(x => i < x[2] + x[3]);
   const TOPIC = { info: 'Thông tin cá nhân', family: 'Gia đình', school: 'Trường học', work: 'Công việc', food: 'Ăn uống', shop: 'Mua sắm', date: 'Ngày tháng', time: 'Thời gian', weather: 'Thời tiết', trans: 'Đi lại', daily: 'Sinh hoạt hằng ngày', health: 'Sức khỏe', place: 'Nơi chốn', sport: 'Thể thao và sở thích', travel: 'Du lịch', social: 'Bạn bè' };
   /* grammar titles are the ones of the Grammar tab, so a weak point can open its lesson */
@@ -30,8 +32,10 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
   const cache = {};
   function test(t) {
     if (cache[t]) return cache[t];
-    const out = { qs: [], bank: {}, ex: {} }, L2 = lvOf(t) === 2;
-    const read = (s, n) => s.trim().split('\n').forEach(line => {
+    const out = { qs: [], bank: {}, ex: {} }; read(out, cfg(t).ex, cfg(t).exId, lvOf(t) === 2); read(out, cfg(t).tests[num(t) - 1], t, lvOf(t) === 2); return cache[t] = out;
+  }
+  function read(out, s, n, L2) {
+    const nth = {}; s.trim().split('\n').forEach(line => {
       const a = line.split('|'), k = a[0], p = k.slice(0, 2);
       if (/[POB]$/.test(k)) { out.bank[p] = { kind: k[2], part: p === 'W1', items: a[1].split(';'), vi: a[2]?.split(';') || [] }; return; }
       const e = k.endsWith('E'), q = { p, text: a[1], vi: a[2] };
@@ -41,15 +45,14 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
       else if (p === 'W1') { q.miss = a[3]; q.ans = a[4]; }
       else q.ans = a[3];
       if (e) { q.id = `${n}-${k}-1`; out.ex[p] = q; return; }
-      [q.g, q.topic, q.why] = a.slice(-3); q.i = out.qs.length; q.id = `${n}-${p}-${q.i % 5 + 1}`; out.qs.push(q);
+      [q.g, q.topic, q.why] = a.slice(-3); q.i = out.qs.length; q.id = `${n}-${p}-${nth[p] = (nth[p] || 0) + 1}`; out.qs.push(q);
     });
-    read(cfg(t).ex, cfg(t).exId); read(cfg(t).tests[num(t) - 1], t); return cache[t] = out;
   }
   const gapPart = q => q.text.includes('（）') && q.p[0] === 'R';
   const partOf = i => Math.floor(i / 5);
 
   /* ---------- characters with pinyin above each word, as in the Level 1 paper ---------- */
-  const EXTRA = { 说话人: 'shuōhuàrén', 小月: 'Xiǎoyuè', 大明: 'Dàmíng', 小李: 'Xiǎo Lǐ', 小白: 'Xiǎobái', 王: 'Wáng', 杯: 'bēi', 哪国人: 'nǎ guó rén', 只: 'zhī', 打电话: 'dǎ diànhuà', 做饭: 'zuò fàn', 下雨: 'xià yǔ', 没事: 'méi shì', 一下: 'yíxià', 过: 'guo', 没: 'méi', 道: 'dào', 泳: 'yǒng', 画画儿: 'huàhuàr', 有时间: 'yǒu shíjiān', 说的话: 'shuō de huà', 拿不了: 'nábuliǎo', 一楼: 'yī lóu', 早点儿: 'zǎodiǎnr', 点儿: 'diǎnr', 上海: 'Shànghǎi', 北京: 'Běijīng', 王小月: 'Wáng Xiǎoyuè', 小王: 'Xiǎo Wáng', 张: 'Zhāng', 李: 'Lǐ', 美国人: 'Měiguó rén', 中国菜: 'Zhōngguó cài', 高个子: 'gāo gèzi', 爸妈: 'bàmā', 天气: 'tiānqì', 分钟: 'fēnzhōng', 支: 'zhī', 首: 'shǒu', 片: 'piàn', 碗: 'wǎn' };
+  const EXTRA = { 妈: 'mā', 爸: 'bà', 说话人: 'shuōhuàrén', 小月: 'Xiǎoyuè', 大明: 'Dàmíng', 小李: 'Xiǎo Lǐ', 小白: 'Xiǎobái', 王: 'Wáng', 杯: 'bēi', 哪国人: 'nǎ guó rén', 只: 'zhī', 打电话: 'dǎ diànhuà', 做饭: 'zuò fàn', 下雨: 'xià yǔ', 没事: 'méi shì', 一下: 'yíxià', 过: 'guo', 没: 'méi', 道: 'dào', 泳: 'yǒng', 画画儿: 'huàhuàr', 有时间: 'yǒu shíjiān', 说的话: 'shuō de huà', 拿不了: 'nábuliǎo', 一楼: 'yī lóu', 早点儿: 'zǎodiǎnr', 点儿: 'diǎnr', 上海: 'Shànghǎi', 北京: 'Běijīng', 王小月: 'Wáng Xiǎoyuè', 小王: 'Xiǎo Wáng', 张: 'Zhāng', 李: 'Lǐ', 美国人: 'Měiguó rén', 中国菜: 'Zhōngguó cài', 高个子: 'gāo gèzi', 爸妈: 'bàmā', 天气: 'tiānqì', 分钟: 'fēnzhōng', 支: 'zhī', 首: 'shǒu', 片: 'piàn', 碗: 'wǎn' };
   const pin = w => EXTRA[w] || (BY().get(w)?.[1] || '').split(' ').reduce((a, b) => a + (a && /^[aeoāáǎàēéěèōóǒò]/i.test(b) ? '’' : '') + b, '');
   const syl = w => EXTRA[w]?.split(' ')[0] || (BY().get(w)?.[1] || '').split(' ')[0];
   const has = { has: w => !!EXTRA[w] || BY().has(w) };
@@ -78,7 +81,7 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
       if (w === '（') return '<span class="gap">（'; if (w === '）') return `${gap ? rub(gap) : '<i></i>'}）</span>`;
       if (!has.has(w)) { if (/[。？！]/.test(w)) start = true; return w; }
       let p = w === '只' && /^[会有是睡对学]/.test(ws[i + 1] || '') ? 'zhǐ' : pin(w); const nx = has.has(ws[i + 1] || '') ? ws[i + 1] : ''; if (w === '不' && four(nx)) p = 'bú'; if (w === '一' && nx && !/[十期第]/.test(ws[i - 1] || '') && !/^[号月十]/.test(nx)) p = four(nx) || nx === '个' ? 'yí' : 'yì'; if (start) { p = p[0].toUpperCase() + p.slice(1); start = false; } return `<ruby>${w}<rt>${p}</rt></ruby>`;
-    }).join('')}</span>`;
+    }).join('').replace(/(<ruby>[^<]*<rt>[^<]*<\/rt><\/ruby>)([，。？！、：]+)/g, '<span class="nb">$1$2</span>')}</span>`;   // a line never starts with a full stop
   }
 
   /* ---------- recordings: audio/m/0.js and 20.js have the examples of Level 1 and 2, 1.js to 10.js the tests ---------- */
@@ -92,7 +95,7 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
   async function play(id) {
     if (playing === id) { if (!limited(id)) { stop(); } return; }         // an exam recording runs to its end
     if (used(id)) return;
-    stop(); playing = id; mark(); const n = parseInt(id); await loadClips(n); if (playing !== id) return;
+    stop(); playing = id; mark(); const n = id.split('-')[0]; await loadClips(n); if (playing !== id) return;
     const src = window.HSK_MOCK?.[id];
     if (!src) { stop(); return toast('Chưa tải được âm thanh. Kiểm tra mạng rồi bấm lại.'); }
     player.src = 'data:audio/mpeg;base64,' + src; player.defaultPlaybackRate = player.playbackRate = !limited(id) && pref.slow ? .75 : 1;
@@ -109,47 +112,57 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
   const answered = l => [...l.ans].filter(c => c !== '-').length;
   function begin(k) {
     const [t, m] = k.split('/'), L = cfg(+t); stop(); warned = false; const exam = m === 'exam';
-    S.mock.live = { t: Date.now(), n: +t, m, stage: exam ? 'info' : 'test', end: Date.now() + INFO * 1000, left: L.time, ans: '-'.repeat(L.n), flag: [], plays: {}, part: 0, no: 'H' + no2(t) + String(Date.now()).slice(-6), name: S.set.name || '' };
+    S.mock.live = { t: Date.now(), n: +t, m, stage: exam ? 'info' : 'test', end: Date.now() + INFO * 1000, left: secTime(L, 0), sec: 0, used: 0, ans: '-'.repeat(L.n), flag: [], plays: {}, part: 0, no: 'H' + no2(t) + String(Date.now()).slice(-6), name: S.set.name || '' };
     save(); view = 'run'; loadClips(L.exId); loadClips(+t); close(); render(); scrollTo(0, 0);
   }
-  function enter() { const l = live(); if (!l) return; const e = $('#mname'); if (e) l.name = e.value.trim().slice(0, 40); l.stage = 'test'; l.end = Date.now() + cfg(l.n).time * 1000; put(); render(); scrollTo(0, 0); }
+  function enter() { const l = live(); if (!l) return; const e = $('#mname'); if (e) l.name = e.value.trim().slice(0, 40); l.stage = 'test'; l.end = Date.now() + secTime(cfg(l.n), 0) * 1000; put(); render(); scrollTo(0, 0); }
+  const spent = l => { const t = secTime(cfg(l.n), l.sec || 0); return (l.used || 0) + Math.min(t, t - Math.max(0, left(l))); };
+  /* the next skill starts at once. from = the moment the last one ended, so an exam left running keeps the real time */
+  function advance(from) {
+    const l = live(), L = cfg(l.n); stop(); l.used = spent(l); l.sec++; l.end = from + secTime(L, l.sec) * 1000; l.left = secTime(L, l.sec); l.part = partOf(L.secs[l.sec][2]); warned = false; put();
+  }
+  const lastSec = l => !timed(l) || l.sec === cfg(l.n).secs.length - 1;
+  const openSec = (l, i) => !timed(l) || (secOf(cfg(l.n), i) === l.sec && left(l) > 0);
+  function next() { const l = live(); if (!l || lastSec(l)) return; const x = cfg(l.n).secs[l.sec][0]; advance(Date.now()); close(); render(); scrollTo(0, 0); toast(`Đã nộp phần ${x}.`); }
+  /* a Level 2 test saved before the skills had their own time: go on with the skill it was in */
+  function upgrade() { const l = live(); if (!l || !timed(l) || l.sec !== undefined) return; const L = cfg(l.n); l.sec = l.stage === 'test' ? secOf(L, l.part * 5) : 0; l.used = 0; if (l.stage === 'test') { const t = secTime(L, l.sec); l.end = Math.min(l.end, Date.now() + t * 1000); l.left = Math.min(l.left, t); } put(); }
   function submit(auto) {
     const l = live(); if (!l) return; stop(); const id = Date.now().toString(36);
-    (S.mock.a ||= {})[id] = { t: l.n, m: l.m, at: Date.now(), ans: l.ans, sec: Math.min(cfg(l.n).time, cfg(l.n).time - Math.max(0, left(l))) };
+    (S.mock.a ||= {})[id] = { t: l.n, m: l.m, at: Date.now(), ans: l.ans, sec: spent(l) };
     S.mock.live = { t: Date.now(), gone: 1 }; touch(); const here = view === 'run'; close();
     if (here) { view = 'result'; shown = id; filter = 'wrong'; render(); scrollTo(0, 0); } else render();
     if (auto) toast('Hết giờ. Bài đã được nộp.');
   }
   function tick() {
-    const l = live(); if (!l) return; const run = view === 'run' && !!$('#mclock');
+    upgrade(); const l = live(); if (!l) return; const run = view === 'run' && !!$('#mclock');
     if (l.m === 'practice') { if (!run || document.hidden) return; l.left--; if (l.left % 10 === 0) local(); }
     const s = left(l);
-    if (s <= 0) { if (l.stage === 'info') { if (run) enter(); else { l.stage = 'test'; l.end += cfg(l.n).time * 1000; put(); if (left(l) <= 0) submit(true); } } else submit(true); return; }
-    if (run) { const c = $('#mclock'); c.textContent = clockText(s); c.classList.toggle('bad', l.stage === 'test' && s <= 300); if (l.stage === 'test' && s === 300 && !warned) { warned = true; toast('Còn 5 phút.'); } }
+    if (s <= 0) { if (l.stage === 'info') { if (run) enter(); else { l.stage = 'test'; l.end += secTime(cfg(l.n), 0) * 1000; put(); } } else if (!lastSec(l)) { const x = cfg(l.n).secs[l.sec][0]; advance(l.m === 'exam' ? l.end : Date.now()); if (run) { close(); render(); scrollTo(0, 0); toast(`Hết giờ phần ${x}. Phần ${x} đã khóa.`); } } else { submit(true); return; } return left(l) <= 0 && l.m === 'exam' ? tick() : undefined; }
+    if (run) { const c = $('#mclock'); c.textContent = clockText(s); const w = timed(l) ? 120 : 300; c.classList.toggle('bad', l.stage === 'test' && s <= w); if (l.stage === 'test' && s === w && !warned) { warned = true; toast(`Còn ${w / 60} phút.`); } }
   }
   setInterval(tick, 1000);
   addEventListener('pagehide', () => { if (live()) local(); });
 
   function choose(k) {
-    const l = live(); if (!l) return; const [i, c] = k.split('/'); l.ans = l.ans.slice(0, i) + (l.ans[i] === c ? '-' : c) + l.ans.slice(+i + 1); put();
+    const l = live(); if (!l) return; const [i, c] = k.split('/'); if (!openSec(l, +i)) return; l.ans = l.ans.slice(0, i) + (l.ans[i] === c ? '-' : c) + l.ans.slice(+i + 1); put();
     document.querySelectorAll(`[data-q="${i}"]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === l.ans[i])));
     const g = $(`[data-gap="${i}"]`); if (g) { const t = test(l.n), q = t.qs[i], v = l.ans[i], x = v === '-' ? '' : t.bank[q.p].items[AF.indexOf(v)]; g.innerHTML = q.miss ? hole(q, x) : lines(q.text, x); }
     progress();
   }
   /* a written answer: the last Chinese character typed. Letters stay in the box while the keyboard is still composing. */
   function write(e) {
-    const f = e.target.closest?.('[data-w]'), l = live(); if (!f || !l || e.isComposing) return;
+    const f = e.target.closest?.('[data-w]'), l = live(); if (!f || !l || e.isComposing || !openSec(l, +f.dataset.w)) return;
     const c = (f.value.match(/[\u4e00-\u9fff]/g) || []).at(-1) || '', i = +f.dataset.w; if (c && f.value !== c) f.value = c; if (!f.value || c) { l.ans = l.ans.slice(0, i) + (c || '-') + l.ans.slice(i + 1); put(); progress(); }
   }
   document.addEventListener('input', write); document.addEventListener('compositionend', write);
-  function flag(i) { const l = live(); if (!l) return; i = +i; l.flag = l.flag.includes(i) ? l.flag.filter(x => x !== i) : [...l.flag, i]; put(); const on = l.flag.includes(i), b = $(`[data-act=mflag][data-k="${i}"]`); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Đã đánh dấu' : 'Đánh dấu'; progress(); }
+  function flag(i) { const l = live(); if (!l) return; i = +i; if (!openSec(l, i)) return; l.flag = l.flag.includes(i) ? l.flag.filter(x => x !== i) : [...l.flag, i]; put(); const on = l.flag.includes(i), b = $(`[data-act=mflag][data-k="${i}"]`); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Đã đánh dấu' : 'Đánh dấu'; progress(); }
   function progress() { const l = live(), n = answered(l); N = l.ans.length; $('#mcount').textContent = `${n}/${N} câu đã làm`; $('#mbar i').style.width = n / N * 100 + '%'; document.querySelectorAll('.mnav [data-act=mgo]').forEach(b => { const i = +b.dataset.k; b.className = cell(l, i); b.setAttribute('aria-label', cellName(l, i)); }); }
   const cell = (l, i) => (l.ans[i] !== '-' ? 'done ' : '') + (l.flag.includes(i) ? 'flag' : ''), cellName = (l, i) => `Câu ${i + 1}, ${l.ans[i] !== '-' ? 'đã làm' : 'chưa làm'}${l.flag.includes(i) ? ', đã đánh dấu' : ''}`;
-  function go(i) { const l = live(); if (!l) return; i = +i; stop(); if ($('#player[open]')) close(); if (partOf(i) !== l.part) { l.part = partOf(i); put(); render(); } $('#mq' + i)?.scrollIntoView({ block: 'start' }); $('#mq' + i)?.focus({ preventScroll: true }); }
-  function part(p) { const l = live(); if (!l) return; stop(); l.part = +p; put(); render(); scrollTo(0, 0); }
+  function go(i) { const l = live(); if (!l) return; i = +i; if (!openSec(l, i)) return; stop(); if ($('#player[open]')) close(); if (partOf(i) !== l.part) { l.part = partOf(i); put(); render(); } $('#mq' + i)?.scrollIntoView({ block: 'start' }); $('#mq' + i)?.focus({ preventScroll: true }); }
+  function part(p) { const l = live(); if (!l || !openSec(l, p * 5)) return; stop(); l.part = +p; put(); render(); scrollTo(0, 0); }
   function ask() {
-    const l = live(), miss = [...l.ans].map((c, i) => c === '-' ? i : -1).filter(i => i >= 0), nums = a => `<p class="mnav">${a.map(i => `<button class="${cell(l, i)}" data-act="mgo" data-k="${i}" aria-label="${cellName(l, i)}">${i + 1}</button>`).join('')}</p>`;
-    show(`<h2>Nộp bài?</h2><p style="margin-top:12px">Bạn đã làm ${answered(l)}/${l.ans.length} câu. Nộp rồi thì không sửa được nữa.</p>${miss.length ? `<h3>Chưa làm</h3>${nums(miss)}` : ''}${l.flag.length ? `<h3>Đã đánh dấu</h3>${nums([...l.flag].sort((a, b) => a - b))}` : ''}<div class="row two">${btn('close', '', 'Làm tiếp', 'ghost')}${btn('msubmit', '', 'Nộp bài')}</div>`);
+    const l = live(), all = lastSec(l), sec = cfg(l.n).secs[l.sec || 0], mine = i => openSec(l, i), miss = [...l.ans].map((c, i) => c === '-' ? i : -1).filter(i => i >= 0 && mine(i)), fl = l.flag.filter(mine), nums = a => `<p class="mnav">${a.map(i => `<button class="${cell(l, i)}" data-act="mgo" data-k="${i}" aria-label="${cellName(l, i)}">${i + 1}</button>`).join('')}</p>`;
+    show(`<h2>${all ? 'Nộp bài?' : `Nộp phần ${sec[0]}?`}</h2><p style="margin-top:12px">${timed(l) ? `Phần ${sec[0]}: đã làm ${sec[3] - miss.length}/${sec[3]} câu. ${all ? 'Nộp rồi thì không sửa được nữa.' : `Nộp rồi thì không quay lại phần ${sec[0]} được nữa, và phần ${cfg(l.n).secs[l.sec + 1][0]} bắt đầu tính giờ ngay.`}` : `Bạn đã làm ${answered(l)}/${l.ans.length} câu. Nộp rồi thì không sửa được nữa.`}</p>${miss.length ? `<h3>Chưa làm</h3>${nums(miss)}` : ''}${fl.length ? `<h3>Đã đánh dấu</h3>${nums(fl.sort((a, b) => a - b))}` : ''}<div class="row two">${btn('close', '', 'Làm tiếp', 'ghost')}${all ? btn('msubmit', '', 'Nộp bài') : btn('mnext', '', `Nộp phần ${sec[0]}`)}</div>`);
   }
 
   /* ---------- pages ---------- */
@@ -167,18 +180,20 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
       ${p === 'W2' ? `<div>${writeLine(q)}</div>` : p[0] !== 'L' ? `<div ${gapPart(q) || q.miss ? `data-gap="${q.i}"` : ''}>${q.miss ? hole(q, picked) : lines(q.text, gapPart(q) ? picked : '')}</div>${q.ask ? `<p class="star">★ ${rub(q.ask)}</p>` : ''}` : ''}
       ${p === 'W2' ? `<input class="wbox" data-w="${q.i}" lang="zh-Hans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Câu ${q.i + 1}, viết một chữ Hán" value="${l.ans[q.i] === '-' ? '' : l.ans[q.i]}">` : q.pics || q.opts ? options(q, l) : letters(q.i, t.ex[p]?.ans, l, b.items.length)}</section>`;
   }
+  const times = L => L.secs.map(x => `${x[0]} ${x[5] / 60} phút`).join(', ');
   function run() {
     const l = live(), t = test(l.n), L = cfg(l.n), mins = L.time / 60, exam = l.m === 'exam', top = (r) => `<div class="mtop"><div>${btn('mleave', '', 'Thoát', 'ghost')}<span class="mname">Mock Test ${no2(num(l.n))}<span class="small">HSK ${lvOf(l.n)}, ${exam ? 'thi thật' : 'luyện tập'}</span></span><time id="mclock" role="timer" aria-label="Thời gian còn lại">${clockText(left(l))}</time>${r}</div>${l.stage === 'test' ? `<span class="bar" id="mbar"><i style="width:${answered(l) / L.n * 100}%"></i></span>` : ''}</div>`;
-    if (l.stage === 'info') return `<div class="mexam">${top('')}<form id="minfo" class="fr minfo"><h1 class="sub" lang="zh">HSK（${L.cn}级）</h1><p>Bạn có tối đa 5 phút để điền thông tin. Sau đó là ${mins} phút làm bài, tổng cộng ${mins + 5} phút.</p>
+    if (l.stage === 'info') return `<div class="mexam">${top('')}<form id="minfo" class="fr minfo"><h1 class="sub" lang="zh">HSK（${L.cn}级）</h1><p>Bạn có tối đa 5 phút để điền thông tin. Sau đó là ${mins} phút làm bài, tổng cộng ${mins + 5} phút.${timed(l) ? ` Mỗi kỹ năng có giờ riêng: ${times(L)}.` : ''}</p>
       <label>Họ và tên<input id="mname" maxlength="40" autocomplete="name" value="${esc(l.name)}"></label>
       <div class="row small"><span>Số báo danh <b>${esc(l.no)}</b></span><span>Đề <b>${no2(num(l.n))}</b></span><span>${L.n} câu, ${L.max} điểm</span></div>
-      <ul class="pats"><li>Mỗi câu nghe được mở tối đa 2 lần.</li><li>Bấm vào đáp án để chọn, bấm lại để bỏ. Bài được lưu tự động.</li><li>Thoát ra thì đồng hồ vẫn chạy. Hết giờ, bài tự nộp.</li></ul><button class="btn">Vào làm bài</button></form></div>`;
+      <ul class="pats"><li>Mỗi câu nghe được mở tối đa 2 lần.</li><li>Bấm vào đáp án để chọn, bấm lại để bỏ. Bài được lưu tự động.</li><li>Thoát ra thì đồng hồ vẫn chạy. ${timed(l) ? 'Hết giờ một kỹ năng thì kỹ năng đó khóa lại, không quay lại được, và kỹ năng tiếp theo bắt đầu.' : 'Hết giờ, bài tự nộp.'}</li></ul><button class="btn">Vào làm bài</button></form></div>`;
+    const sec = L.secs[l.sec || 0], hand = lastSec(l) ? 'Nộp bài' : `Nộp phần ${sec[0]}`, open = k => k >= 0 && k < L.parts.length && (!timed(l) || secOf(L, k * 5) === l.sec);
     const [p, kind, name, hint, cn] = L.parts[l.part], qs = t.qs.slice(l.part * 5, l.part * 5 + 5), b = t.bank[p];
-    return `<div class="mexam">${top(btn('mask', '', 'Nộp bài'))}
+    return `<div class="mexam">${top(btn('mask', '', hand))}
       <div class="mgrid"><div><h1 class="sub"><span lang="zh">${L.secs[secOf(L, l.part * 5)][1]}</span> <span lang="zh">${name}</span></h1><p lang="zh">第 ${l.part * 5 + 1}～${l.part * 5 + 5} 题${cn ? '，' + cn : ''}</p><p class="small mhint">${hint}</p>${p[0] === 'L' && !exam ? `<div>${two('mslow', pref.slow, 'Tốc độ thường', 'Chậm')}</div>` : ''}
         ${t.ex[p] ? example(p, t.ex[p]) : ''}${b ? bankView(b) : ''}${qs.map(q => question(q, t, l)).join('')}
-        <div class="row two">${btn('mpart', l.part - 1, 'Phần trước', 'ghost', l.part === 0)}${l.part < L.parts.length - 1 ? btn('mpart', l.part + 1, 'Phần tiếp') : btn('mask', '', 'Nộp bài')}</div></div>
-      <aside class="fr"><p class="small" id="mcount">${answered(l)}/${L.n} câu đã làm</p>${L.secs.map(([x, , from, n]) => `<div><p class="small">${x}</p><p class="mnav">${Array.from({ length: n }, (_, i) => i + from).map(i => `<button class="${cell(l, i)}" data-act="mgo" data-k="${i}" aria-label="${cellName(l, i)}">${i + 1}</button>`).join('')}</p></div>`).join('')}<p class="small mkey"><i class="done"></i>đã làm <i class="flag"></i>đánh dấu</p></aside></div></div>`;
+        <div class="row two">${btn('mpart', l.part - 1, 'Phần trước', 'ghost', !open(l.part - 1))}${open(l.part + 1) ? btn('mpart', l.part + 1, 'Phần tiếp') : btn('mask', '', hand)}</div></div>
+      <aside class="fr"><p class="small" id="mcount">${answered(l)}/${L.n} câu đã làm</p>${L.secs.map(([x, , from, n], h) => `<div><p class="small">${x}${timed(l) ? h < l.sec ? ', đã khóa' : h === l.sec ? ', đang làm' : `, ${secTime(L, h) / 60} phút` : ''}</p><p class="mnav">${Array.from({ length: n }, (_, i) => i + from).map(i => `<button class="${cell(l, i)}" data-act="mgo" data-k="${i}" aria-label="${cellName(l, i)}" ${timed(l) && h !== l.sec ? 'disabled' : ''}>${i + 1}</button>`).join('')}</p></div>`).join('')}<p class="small mkey"><i class="done"></i>đã làm <i class="flag"></i>đánh dấu</p></aside></div></div>`;
   }
 
   const right = (a, q) => a.ans[q.i] === q.ans;
@@ -194,7 +209,7 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
     return { g: byN(g), w: byN(w), t: byN(tp) };
   }
   const gram = ([t, n], unit) => `<div class="r item"><span><b lang="zh-Hans">${esc(t)}</b><span class="small">${unit(n)}</span></span>${hasGrammar(t) ? btn('gram', t, 'Xem lại', 'ghost') : ''}</div>`;
-  function reviewItem(a, t, q) {
+  function reviewItem(a, t, q, no = q.i + 1) {
     const ok = right(a, q), me = a.ans[q.i], b = t.bank[q.p], c = AF.indexOf(q.ans), L = q.p[0] === 'L';
     const pick = (x, cls, k) => `<div class="${cls}"><b>${k}</b>${x}</div>`, cls = k => k === q.ans ? 'yes' : k === me ? 'no' : '';
     let opts;
@@ -203,7 +218,7 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
     else if (q.opts) opts = `<div class="mopts">${q.opts.map((o, k) => pick(`<span>${rub(o)}<span class="small">${esc(q.optsVi[k])}</span></span>`, cls(AF[k]), AF[k])).join('')}</div>`;
     else { const item = k => b.kind === 'P' ? mockPic(b.items[k]) : b.part ? `<span class="cp" lang="zh">${b.items[k]}</span>` : `<span>${rub(b.items[k])}<span class="small">${esc(b.vi[k])}</span></span>`; opts = `<div class="mopts ${b.kind === 'P' ? 'mpics' : ''}">${me !== '-' && !ok ? pick(item(AF.indexOf(me)), 'no', me) : ''}${pick(item(c), 'yes', q.ans)}</div>`; }
     const text = q.p === 'W1' ? hole({ ...q, ans1: b.items[c] }, b.items[c]) : q.p === 'W2' ? `<div>${writeLine(q, q.ans)}</div>` : `<div>${lines(q.text, gapPart(q) ? b.items[c] : '')}</div>`;
-    return `<section class="mq"><div class="mqh"><b>${q.i + 1}</b><span class="${ok ? 'ok' : 'bad'}">${ok ? 'Đúng' : me === '-' ? 'Chưa làm' : 'Sai'}</span><span class="small">${me === '-' ? '' : `Bạn ${q.p === 'W2' ? 'viết' : 'chọn'} ${esc(me)}. `}Đáp án đúng: ${q.ans}</span>${L ? listen(q.id, 'ghost') : ''}</div>
+    return `<section class="mq"><div class="mqh"><b>${no}</b><span class="${ok ? 'ok' : 'bad'}">${ok ? 'Đúng' : me === '-' ? 'Chưa làm' : 'Sai'}</span><span class="small">${me === '-' ? '' : `Bạn ${q.p === 'W2' ? 'viết' : 'chọn'} ${esc(me)}. `}Đáp án đúng: ${q.ans}</span>${L ? listen(q.id, 'ghost') : ''}</div>
       ${text}<p class="small">${esc(q.vi).replace(/;/g, ' ')}</p>${q.ask ? `<p class="star">${L ? '<span class="small" lang="zh">问：</span>' : '★ '}${rub(q.ask)}</p><p class="small">${esc(q.askVi)}</p>` : ''}${opts}<p class="mwhy"><b>Giải thích.</b> ${esc(q.why)}</p></section>`;
   }
   function result() {
@@ -228,14 +243,44 @@ const MOCK = ({ S, esc, two, player, save, local, touch, toast, show, close, ren
     ${g.length || twice.length ? `<section class="rail mgap"><h2 class="gh">Lỗi lặp lại</h2>${twice.length ? `<p class="mtw small">${twice.length} câu bạn đã sai từ 2 lần: ${twice.slice(0, 8).map(([id]) => { const [t, p, n] = id.split('-'); return `đề ${no2(num(+t))} câu ${L.parts.findIndex(x => x[0] === p) * 5 + +n}`; }).join(', ')}.</p>` : ''}${g.map(x => gram(x, n => `Sai ${n} lần`)).join('')}</section>` : ''}
     <section class="rail mgap"><h2 class="gh">Lịch sử</h2>${[...all].reverse().slice(0, more ? 999 : 5).map(([id, a]) => { const s = score(a); return `<div class="r item"><span><b>Mock Test ${no2(num(a.t))}: ${s[0]}</b><span class="small">Nghe ${s[1]}, đọc ${s[2]}${lv === 2 ? ', viết ' + s[3] : ''}. ${a.m === 'exam' ? 'Thi thật' : 'Luyện tập'}, ${date(a.at)}</span></span>${btn('mview', id, 'Xem lại', 'ghost')}</div>`; }).join('')}${all.length > 5 && !more ? `<div class="r item">${btn('mmore', '', `Xem tất cả ${all.length} lần`, 'ghost')}</div>` : ''}</section>` : ''}`;
   }
+  /* ---------- exam practice of a word group: one skill at a time, checked question by question ---------- */
+  const SKILL = { L: 'Nghe', R: 'Đọc', W: 'Viết' }; let dr = null;
+  const drill = u => { if (cache[u]) return cache[u]; const out = { qs: [], bank: {}, ex: {} }; read(out, DRILLS[u], u, true); return cache[u] = out; };
+  const saved = (u, k) => { const d = S.mock.d?.[u + '/' + k], n = drill(u).qs.filter(q => q.p[0] === k).length; return d?.ans?.length === n ? d : null; };
+  const good = (t, k, ans) => t.qs.filter(q => q.p[0] === k).filter((q, i) => ans[i] === q.ans).length;
+  function drillRows(u, open) {
+    const t = drill(u); return Object.entries(SKILL).map(([k, name]) => { const n = t.qs.filter(q => q.p[0] === k).length, d = saved(u, k), g = d && good(t, k, d.ans);
+      return !n ? '' : `<div class="dr"><span><b>${name}</b><span class="small">${d ? `Đúng ${g}/${n} câu` : `${n} câu`}</span></span><span class="row">${d && g < n ? btn('dwrong', u + '/' + k, 'Làm lại câu sai', 'ghost') : ''}${btn('dstart', u + '/' + k, d ? 'Làm lại' : 'Luyện', d ? 'ghost' : '', !open)}</span></div>`; }).join('');
+  }
+  function dstart(key, wrong) {
+    const [u, k] = key.split('/'), t = drill(u), all = t.qs.filter(q => q.p[0] === k), old = saved(u, k), list = wrong && old ? all.filter((q, i) => old.ans[i] !== q.ans) : all;
+    stop(); dr = { u, k, t, all, list, at: 0, ans: wrong && old ? old.ans : '-'.repeat(all.length), done: false, seen: list.length }; if (k === 'L') loadClips(u); dshow();
+  }
+  function dshow(end) {
+    const { u, k, t, all, list, at, ans } = dr, bar = `<div class="top"><button class="btn ghost sm" data-act="close">Đóng</button><span style="flex:1"></span><span class="small">${SKILL[k]}, ${end ? 'xong' : `câu ${at + 1}/${list.length}`}</span></div>`;
+    if (end) { const g = good(t, k, ans), bad = all.length - g, more = Object.keys(SKILL)[Object.keys(SKILL).indexOf(k) + 1];
+      return show(`${bar}<h2>${SKILL[k]}: đúng ${g}/${all.length} câu</h2><p style="margin-top:12px">${bad ? 'Làm lại câu sai để nhớ lâu hơn.' : 'Bạn làm đúng hết phần này.'}</p><div class="row two">${bad ? btn('dwrong', u + '/' + k, `Làm lại ${bad} câu sai`) : ''}${more ? btn('dstart', u + '/' + more, `Luyện ${SKILL[more]}`, bad ? 'ghost' : '') : btn('close', '', 'Xong', bad ? 'ghost' : '')}</div>`); }
+    const q = list[at], i = all.indexOf(q), b = t.bank[q.p], L = LV[2], part = L.parts.find(x => x[0] === q.p), l = { ans: '-'.repeat(q.i) + ans[i], flag: [] };
+    const hint = part[3].replace(/, A đến F/, ''), body = dr.done ? reviewItem({ ans: l.ans }, t, q, at + 1) + `<div class="row two">${btn('dnext', '', at + 1 < list.length ? 'Câu tiếp' : 'Xem kết quả')}</div>`
+      : `${b ? bankView(b) : ''}<section class="mq dq">${k === 'L' ? `<div class="mqh">${listen(q.id)}${two('dslow', pref.slow, 'Tốc độ thường', 'Chậm')}</div>` : q.p === 'W2' ? `<div>${writeLine(q)}</div>` : `<div>${q.miss ? hole(q) : lines(q.text)}</div>`}${q.ask && k === 'R' ? `<p class="star">★ ${rub(q.ask)}</p>` : ''}
+        ${q.p === 'W2' ? `<input class="wbox" data-dw lang="zh-Hans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Viết một chữ Hán"><div class="row">${btn('dcheck', '', 'Kiểm tra')}</div>` : q.pics || q.opts ? options(q, { ans: '-'.repeat(99) }) : letters(q.i, '', { ans: '-'.repeat(99) }, b.items.length)}</section>`;
+    show(`${bar}<h2 class="dh">${L.names[L.parts.indexOf(part)].replace(/^.*?: |\s*\(.*\)$/g, '').replace(/^./, c => c.toUpperCase())}</h2><p class="small">${hint}</p>${body}`.replace(/data-act="mpick"/g, 'data-act="dpick"')); dlg().scrollTop = 0;
+    if (!dr.done && q.p === 'W2') $('[data-dw]').focus();
+  }
+  const dlg = () => $('#player');
+  function danswer(c) {
+    if (!dr || dr.done) return; stop(); const i = dr.all.indexOf(dr.list[dr.at]); dr.ans = dr.ans.slice(0, i) + c + dr.ans.slice(i + 1); dr.done = true; dshow();
+    if (dr.at === dr.list.length - 1) { (S.mock.d ||= {})[dr.u + '/' + dr.k] = { at: Date.now(), ans: dr.ans }; touch(); }
+  }
   let dropping = false, more = false;
-  const start = t => show(`<div class="top"><button class="btn ghost sm" data-act="close">Close</button></div><h2>HSK ${lvOf(t)}, Mock Test ${no2(num(t))}</h2><div class="mmodes"><button data-act="mbegin" data-k="${t}/exam"><b>Thi thật</b><span class="small">${cfg(t).time / 60 + 5} phút, gồm 5 phút điền thông tin. Mỗi câu nghe tối đa 2 lần. Đồng hồ không dừng.</span></button><button data-act="mbegin" data-k="${t}/practice"><b>Luyện tập</b><span class="small">${cfg(t).time / 60} phút làm bài. Nghe lại bao nhiêu lần cũng được, có tốc độ chậm. Thoát ra thì đồng hồ dừng.</span></button></div><p class="small">Cả hai chế độ chỉ hiện đáp án sau khi nộp bài.</p>`);
-  const page = (lv = 1) => { if (view === 'run' && !live()) view = 'hub'; if (view === 'result' && !S.mock.a?.[shown]) view = 'hub'; if (live()) { loadClips(cfg(live().n).exId); loadClips(live().n); } return view === 'run' ? run() : view === 'result' ? result() : hub(lv); };
+  const start = t => { const L = cfg(t), skills = L.secs[0][5] ? ` Giờ riêng cho từng kỹ năng: ${times(L)}. Hết giờ thì không quay lại được.` : ''; show(`<div class="top"><button class="btn ghost sm" data-act="close">Close</button></div><h2>HSK ${lvOf(t)}, Mock Test ${no2(num(t))}</h2><div class="mmodes"><button data-act="mbegin" data-k="${t}/exam"><b>Thi thật</b><span class="small">${cfg(t).time / 60 + 5} phút, gồm 5 phút điền thông tin. Mỗi câu nghe tối đa 2 lần. Đồng hồ không dừng.${skills}</span></button><button data-act="mbegin" data-k="${t}/practice"><b>Luyện tập</b><span class="small">${cfg(t).time / 60} phút làm bài. Nghe lại bao nhiêu lần cũng được, có tốc độ chậm. Thoát ra thì đồng hồ dừng.${skills}</span></button></div><p class="small">Cả hai chế độ chỉ hiện đáp án sau khi nộp bài.</p>`); };
+  const page = (lv = 1) => { upgrade(); if (view === 'run' && !live()) view = 'hub'; if (view === 'result' && !S.mock.a?.[shown]) view = 'hub'; if (live()) { loadClips(cfg(live().n).exId); loadClips(live().n); } return view === 'run' ? run() : view === 'result' ? result() : hub(lv); };
   return {
-    page, enter, running: () => view === 'run' && !!live(), leave: () => { stop(); if (live()) local(); view = 'hub'; dropping = false; }, words, rub, pin, test,
-    merge: o => { const m = S.mock; for (const id in o.a || {}) (m.a ||= {})[id] ||= o.a[id]; if (o.live && (o.live.t || 0) > (m.live?.t || 0)) m.live = o.live; },
+    page, enter, drillRows, running: () => view === 'run' && !!live(), quiet: () => { stop(); dr = null; }, leave: () => { stop(); if (live()) local(); view = 'hub'; dropping = false; }, words, rub, pin, test,
+    merge: o => { const m = S.mock; for (const id in o.a || {}) (m.a ||= {})[id] ||= o.a[id]; for (const k in o.d || {}) if ((o.d[k]?.at || 0) > (m.d?.[k]?.at || 0)) (m.d ||= {})[k] = o.d[k]; if (o.live && (o.live.t || 0) > (m.live?.t || 0)) m.live = o.live; },
     actions: { mstart: t => start(+t), mbegin: begin, mresume: () => { view = 'run'; render(); scrollTo(0, 0); }, mdrop: () => { if (!dropping) dropping = true; else { S.mock.live = { t: Date.now(), gone: 1 }; dropping = false; save(); } render(); },
       mleave: () => { stop(); local(); view = 'hub'; dropping = false; render(); scrollTo(0, 0); toast('Bài đã được lưu.'); }, mhub: () => { stop(); view = 'hub'; render(); scrollTo(0, 0); }, mview: id => { view = 'result'; shown = id; filter = 'wrong'; render(); scrollTo(0, 0); },
-      mplay: play, mpick: choose, mflag: flag, mgo: go, mpart: part, mask: ask, msubmit: () => submit(false), mfilter: v => { stop(); filter = v ? 'all' : 'wrong'; render(); }, mslow: v => { setPref('slow', !!v); stop(); render(); }, mmore: () => { more = true; render(); } }
+      dstart: k => dstart(k), dwrong: k => dstart(k, true), dpick: k => danswer(k.split('/')[1]), dcheck: () => { const c = ($('[data-dw]').value.match(/[\u4e00-\u9fff]/g) || []).at(-1); if (c) danswer(c); else toast('Viết một chữ Hán rồi bấm Kiểm tra.'); }, dnext: () => { stop(); dr.done = false; dshow(++dr.at >= dr.list.length); }, dslow: v => { setPref('slow', !!v); stop(); dshow(); },
+      mplay: play, mpick: choose, mflag: flag, mgo: go, mpart: part, mask: ask, msubmit: () => submit(false), mnext: next, mfilter: v => { stop(); filter = v ? 'all' : 'wrong'; render(); }, mslow: v => { setPref('slow', !!v); stop(); render(); }, mmore: () => { more = true; render(); } }
   };
 };

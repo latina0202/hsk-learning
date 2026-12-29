@@ -200,7 +200,8 @@ function frames(u, a, b) {
   return `<section class="fr"><h3>1. Từ vựng</h3><div class="row">${a < b ? btn('learn', k, `Học ${Math.min(10, b - a)} từ`) : ''}${btn('homework', k, a < b ? 'Tôi biết rồi, kiểm tra' : 'Kiểm tra lại', 'ghost')}</div><p class="small">Bấm vào một từ để xem bộ thủ, cách nhớ và ví dụ.</p><div class="words">${wordRows(u.words)}</div></section>
   <section class="fr"><h3>2. Lượng từ</h3>${u.g.m.map(([h, py, use, zh, zpy, vi]) => `<div class="mw"><span class="mz" lang="zh">${h}</span><div><b>${py}</b> <span class="small">${use}</span><p><span class="zh" lang="zh">${zh}</span></p><p class="small">${zpy}. ${vi[0].toUpperCase() + vi.slice(1)}.</p></div>${say(zh)}</div>`).join('')}</section>
   <section class="fr"><h3>3. Ngữ pháp</h3>${u.g.g.map(([t, pat, use, vi]) => { const g = gram(t); return `<div class="gp"><b lang="zh-Hans">${pat}</b><p>${use}</p><div class="line">${say(g.zh)}<div><p class="zh" lang="zh">${esc(g.zh)}</p><p class="small">${esc(g.py)}<br>${vi}</p></div></div>${btn('gtest', t, isDone('g:' + t) ? 'Đã xong, làm lại' : 'Làm thử một câu', 'ghost')}</div>`; }).join('')}</section>
-  <section class="fr"><h3>4. Viết đoạn văn</h3><p class="small">${level > 1 ? 'Dùng từ HSK 1 và ' : 'Dùng '}từ của nhóm 1${u.n ? ` đến nhóm ${u.n + 1}` : ''}. ${open ? '' : `Học xong ${plural(b, 'từ').replace('từs', 'từ')} ở trên để mở bài viết.`}</p><div>${btn('write', k, isDone('p:' + u.id) ? 'Viết lại' : 'Viết đoạn văn', '', !open)}</div></section>`;
+  <section class="fr"><h3>4. Viết đoạn văn</h3><p class="small">${level > 1 ? 'Dùng từ HSK 1 và ' : 'Dùng '}từ của nhóm 1${u.n ? ` đến nhóm ${u.n + 1}` : ''}. ${open ? '' : `Học xong ${plural(b, 'từ').replace('từs', 'từ')} ở trên để mở bài viết.`}</p><div>${btn('write', k, isDone('p:' + u.id) ? 'Viết lại' : 'Viết đoạn văn', '', !open)}</div></section>${DRILLS[u.id] ? `
+  <section class="fr"><h3>5. Luyện thi</h3><p class="small">Các dạng câu của đề HSK ${level}. Chấm ngay từng câu, không tính giờ. ${open ? '' : 'Học xong các từ ở trên để mở phần này.'}</p>${Mock.drillRows(u.id, open)}</section>` : ''}`;
 }
 const PAGE = {
   vocab: d => d.units.map(u => { const a = u.words.filter(w => learned(w[0])).length, b = u.words.length;
@@ -516,7 +517,7 @@ document.addEventListener('keydown', e => {
   if (R.mode === 'cards' && !on) { if (e.key === ' ' && $('[data-act=show]')) { e.preventDefault(); A.show(); } else if ('123'.includes(e.key) && $('.grades')) grade(+e.key - 1); }
   if (R.mode === 'quiz') { if (R.picked === null && +e.key && $(`[data-act=pick][data-k="${e.key - 1}"]`)) pick(e.key - 1); else if (!on && e.key === 'Enter' && $('[data-act=nextq]')) A.nextq(); }
 });
-dlg.addEventListener('close', () => { speak.at = null; player.pause(); R?.rec?.abort?.(); R?.ai?.abort(); R = null; window.speechSynthesis?.cancel?.(); render(); });
+dlg.addEventListener('close', () => { Mock.quiet(); speak.at = null; player.pause(); R?.rec?.abort?.(); R?.ai?.abort(); R = null; window.speechSynthesis?.cancel?.(); render(); });
 addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !dlg.open) render(); });
 
