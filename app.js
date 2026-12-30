@@ -201,7 +201,7 @@ function frames(u, a, b) {
   <section class="fr"><h3>2. Lượng từ</h3>${u.g.m.map(([h, py, use, zh, zpy, vi]) => `<div class="mw"><span class="mz" lang="zh">${h}</span><div><b>${py}</b> <span class="small">${use}</span><p><span class="zh" lang="zh">${zh}</span></p><p class="small">${zpy}. ${vi[0].toUpperCase() + vi.slice(1)}.</p></div>${say(zh)}</div>`).join('')}</section>
   <section class="fr"><h3>3. Ngữ pháp</h3>${u.g.g.map(([t, pat, use, vi]) => { const g = gram(t); return `<div class="gp"><b lang="zh-Hans">${pat}</b><p>${use}</p><div class="line">${say(g.zh)}<div><p class="zh" lang="zh">${esc(g.zh)}</p><p class="small">${esc(g.py)}<br>${vi}</p></div></div>${btn('gtest', t, isDone('g:' + t) ? 'Đã xong, làm lại' : 'Làm thử một câu', 'ghost')}</div>`; }).join('')}</section>
   <section class="fr"><h3>4. Viết đoạn văn</h3><p class="small">${level > 1 ? 'Dùng từ HSK 1 và ' : 'Dùng '}từ của nhóm 1${u.n ? ` đến nhóm ${u.n + 1}` : ''}. ${open ? '' : `Học xong ${plural(b, 'từ').replace('từs', 'từ')} ở trên để mở bài viết.`}</p><div>${btn('write', k, isDone('p:' + u.id) ? 'Viết lại' : 'Viết đoạn văn', '', !open)}</div></section>${DRILLS[u.id] ? `
-  <section class="fr"><h3>5. Luyện thi</h3><p class="small">Các dạng câu của đề HSK ${level}. Chấm ngay từng câu, không tính giờ. ${open ? '' : 'Học xong các từ ở trên để mở phần này.'}</p>${Mock.drillRows(u.id, open)}</section>` : ''}`;
+  <section class="fr"><h3>5. Luyện thi</h3><p class="small">Các dạng câu của đề HSK ${level}. Chọn đáp án xong mới hiện pinyin và giải thích. ${open ? '' : 'Học xong các từ ở trên để mở phần này.'}</p>${Mock.drillRows(u.id, open)}</section>` : ''}`;
 }
 const PAGE = {
   vocab: d => d.units.map(u => { const a = u.words.filter(w => learned(w[0])).length, b = u.words.length;

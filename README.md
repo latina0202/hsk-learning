@@ -9,7 +9,7 @@ Plain HTML, CSS and JavaScript. Four tabs: Summary, HSK 1, HSK 2, HSK 3. Each le
 - `memory.js`: radical, memory tip and Hán Việt reading of each HSK 1 character, and an example for each word
 - `voice.js`, `audio/v/`: clear Mandarin clips and the text each one reads
 - `mock.js`, `mock2.js`: five HSK 1 and five HSK 2 mock tests, `mockpics.js`: their pictures, `mockui.js`: exam screen, results and progress, `audio/m/`: their recordings
-- `drill.js`: exam practice inside a word group (HSK 2, group 1 so far), in the same line format as `mock2.js`; each group has a clip file such as `audio/m/b1.js`
+- `drill.js`: exam practice inside each HSK 2 word group, in the same line format as `mock2.js`. Every word of the group appears, and pinyin shows only after an answer. Clips: `audio/m/b1.js` to `b9.js`
 - `stroke.js`, `strokes/`: the stroke order animation on the HSK 2 and 3 word cards, made by `strokes.py`
 - `words.json`: `[hanzi, pinyin, English, Vietnamese, HSK 3.0 level, unit]`
 - `art.js`: every drawing, the tone curves and the word pictures
