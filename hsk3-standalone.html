@@ -100,6 +100,8 @@ a.tile:hover { border-color:var(--chip); }
 .seg { display:inline-flex; border:1px solid var(--line-2); border-radius:999px; padding:3px; } .seg button { font:14px/1.2 inherit; font-family:inherit; border:0; background:none; color:var(--muted); padding:10px 14px; border-radius:999px; cursor:pointer; } .seg [aria-pressed=true] { background:var(--l2); color:var(--ink); font-weight:500; } .mid { justify-content:center; }
 .vi { font-size:18px; line-height:1.65; margin-top:12px; padding:16px 18px; border-radius:16px; background:var(--l1); } .pats { padding-left:20px; margin-top:6px; } .wl { margin-top:20px; } #wtext { font-size:20px; line-height:1.6; } .fix { white-space:pre-wrap; margin-top:8px; }
 
+/* a word that writes itself, stroke by stroke */
+.inks { width:100%; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; } .ink { position:relative; width:clamp(104px,30vw,148px); aspect-ratio:1; padding:0; border:1px solid var(--line-2); border-radius:16px; background:#F6F6F5; cursor:pointer; } .inks:has(>:nth-child(3)) .ink { width:min(120px,(100% - 16px)/3); } .ink>svg:first-child { display:block; width:100%; height:100%; } .ig { stroke:#DDDDDA; stroke-width:5; stroke-dasharray:26 22; fill:none; } .i0 { fill:#D9D9D6; } .i1,.ink polyline { opacity:0; } .ink polyline { fill:none; stroke-width:200; stroke-linecap:round; stroke-linejoin:round; } .ir { fill:#C0413B; stroke:#C0413B; } .ib { fill:#2C3E6B; stroke:#2C3E6B; } .ir path,.ib path { stroke:none; } .ink.full .i1 { opacity:1; } .ire { position:absolute; right:6px; bottom:6px; width:16px; height:16px; fill:none; stroke:#6B706E; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 /* radicals, tips and example on a word card */
 .mem { width:100%; text-align:left; display:grid; gap:12px; margin-top:8px; padding-top:16px; border-top:1px solid var(--line); } .ch { display:grid; grid-template-columns:52px minmax(0,1fr); gap:14px; } .rad { font-size:14px; color:var(--chip); margin-left:6px; }
 .face:has(.mem) { gap:6px; justify-content:flex-start; } .face:has(.mem) .pic { font-size:44px; } .face:has(.mem) .big { font-size:clamp(52px,12vw,76px); } .face:has(.mem) .tones svg { width:30px; height:30px; } .ch p { line-height:1.45; }
@@ -2783,6 +2785,39 @@ Object.assign(CLIPS, {
 });
 </script>
 <script>
+/* Characters that write themselves: grey character, then each stroke in order, the radical in red.
+   strokes/N.js holds 50 characters each, in the order of STROKE_CHARS. Made by strokes.py. */
+const STROKE_CHARS = '就着啊让但自己得过从等这样出已经最因为次走时是可能开始地跟打快比所以还那么起来一位希望手别名长告诉事情条拿高正什头准备进每周去送笑不错帮完站路门花虽然回球间跑万动面下远乐里懂记药身体包往楼飞介绍眼睛近离常票床意思教忘画运妻子鱼累肉班坏笔上洗后外丈夫左右生日有词鸟疼酒店咖啡考试慢前旁边忙颜色中红游会儿机场踢舒服黑绿网旅足白题口好奶铁小候爷姓篮泳裤跳舞阴商国车爱室要表步晴学个没书本年茶饭馆女孩公交男把被用如果又该更需才像向认应带种发现定活直了只世界而且重必须方老其他行赛担心放先或到张关系总解参加家安全决选择者人受实求信当接相刚同干于成结束助变努力办法特的难注讲越声城市句影响戏马较换终脸除双突段检查米容易卡明根据辆简单务挺愿音坚持感清楚照片银故看欢迎般新闻怎收展历史汽哭怕议节目健康西差婚短几乎附真脚电房山主嘴遇海答轻久演牛风环境层病腿街鞋习惯化末听说毛养船鸡遍算极咱们物饿树水平借东封害季大概蓝纸顾文急丢奇怪礼南提满旧司北多理兴趣员见绩聪点语言灯太阳便爬冰糖合适号码气园热处话骑报河搬练聊育角胖页净草甜静牙羊作业瘦啤蛋糕鲜客碗夏天数刷姐妹尝对冬邻居分校耳朵饮料叔澡图晚冒迟刻锻炼拍沙梯刮矮邮件箱黄喜屋阿姨春住院假期扫脏饱空调共月亮斤李衬衫宾裙香蕉衣烧伞瓶复区秋护初卫半菜级休盘瓜铅渴请筷块四课矿泉做字典工板留勺卖羽凉熊猫雨';
+const STROKES = (() => {
+  const files = {}, load = n => files[n] ||= new Promise(ok => { const e = document.createElement('script'); e.src = `strokes/${n}.js`; e.onload = ok; e.onerror = () => { files[n] = null; ok(); }; document.head.append(e); });
+  const has = h => [...h].every(c => STROKE_CHARS.includes(c)), get = h => Promise.all([...new Set([...h].map(c => STROKE_CHARS.indexOf(c) / 50 | 0))].map(load));
+  let id = 0;
+  function tile(c) {
+    const [paths, mids, rad] = window.HSK_STROKES[c], n = 'st' + id++;
+    return `<button class="ink" data-act="ink" aria-label="Xem lại cách viết chữ ${c}, ${paths.length} nét"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path class="ig" d="M0 512H1024M512 0V1024M0 0L1024 1024M1024 0L0 1024"/><g transform="translate(0 900) scale(1 -1)">${paths.map(p => `<path class="i0" d="${p}"/>`).join('')}${paths.map((p, i) => `<g class="${rad.includes(i) ? 'ir' : 'ib'}"><clipPath id="${n}-${i}"><path d="${p}"/></clipPath><polyline points="${mids[i].join(' ')}" clip-path="url(#${n}-${i})"/><path class="i1" d="${p}"/></g>`).join('')}</g></svg><svg class="ire" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.600 10a8 8 0 1 1-.6 4"/></svg></button>`;
+  }
+  /* one stroke after another; returns when the last one ends */
+  function run(b, at = 0) {
+    b.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    for (const g of b.querySelectorAll('.ir,.ib')) {
+      const line = g.querySelector('polyline'), len = line.getTotalLength() + 1, ms = 220 + len * .55;
+      line.style.strokeDasharray = len + ' 3000';
+      line.animate([{ opacity: 1, strokeDashoffset: len }, { opacity: 1, strokeDashoffset: 0 }], { delay: at, duration: ms, fill: 'forwards', easing: 'ease-in-out' });
+      g.querySelector('.i1').animate([{ opacity: 1 }, { opacity: 1 }], { delay: at + ms, duration: 1, fill: 'forwards' }); at += ms + 130;
+    }
+    return at;
+  }
+  /* swap the printed word for the written one; it stays printed when the strokes cannot load */
+  async function write(box, h) {
+    if (!box || !has(h)) return; await get(h); if (!box.isConnected || ![...h].every(c => window.HSK_STROKES?.[c])) return;
+    box.outerHTML = `<div class="inks" role="group" aria-label="${h}">${[...h].map(tile).join('')}</div>`;
+    const all = [...document.querySelectorAll('#player .ink')]; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return all.forEach(b => b.classList.add('full'));
+    let at = 250; for (const b of all) at = run(b, at) + 200;
+  }
+  return { write, preload: hs => hs.filter(has).forEach(get), again: b => { b.classList.remove('full'); run(b); } };
+})();
+</script>
+<script>
 /* All drawings are made here in code, so the app stays one small file and every scene shares one palette. */
 const ART = (() => {
   const T = '#1F6F6B', M = '#8FD3C4', K = '#15201D', W = '#FFFFFF', C = '#EE7552', Y = '#F2B84B', S = '#F3CFB3', B = '#7FB2D9';
@@ -4328,18 +4363,18 @@ function summary() {
     ${[1, 2, 3].map(l => `<a class="tile" href="#${l}-vocab"><div class="lv"><h2>HSK ${l}</h2><span>${percent(l)}%</span></div>${PARTS.map(([p, name]) => { const [a, b] = count(l, p); return `<div class="pr"><span>${name}</span><span class="small">${a} of ${b}</span>${bar(a, b)}</div>`; }).join('')}</a>`).join('')}
   </div>
   <p class="foot small"><span id="sync">${syncText()}</span> <button data-act="backup">Save a backup</button><button data-act="pickfile">Load a backup</button><input type="file" id="restore" accept=".json,application/json" hidden></p>
-  <p class="foot small">Word lists: Complete HSK Vocabulary (MIT). Meanings adapted from CC-CEDICT (CC BY-SA).</p>`;
+  <p class="foot small">Word lists: Complete HSK Vocabulary (MIT). Meanings adapted from CC-CEDICT (CC BY-SA). Stroke data: Make Me a Hanzi (Arphic Public License).</p>`;
 }
 const row = (id, title, info, right, inner) => inner
   ? `<details class="r" data-id="${esc(id)}" ${ui.open === id ? 'open' : ''}><summary><span><b lang="zh-Hans">${esc(title)}</b><span class="small">${info}</span></span>${right}</summary><div class="in">${inner()}</div></details>`
   : `<div class="r item"><span><b lang="zh-Hans">${esc(title)}</b><span class="small">${info}</span></span>${right}</div>`;
 const tick = '<span class="ok">Done</span>';
-const wordRows = a => a.map(w => `<div>${say(w[0])}<span>${memory(w[0]) ? `<button class="wd" data-act="info" data-k="${esc(w[0])}" aria-label="${esc(w[0])}: bộ thủ, cách nhớ, ví dụ"><b lang="zh">${esc(w[0])}</b></button>` : `<b lang="zh">${esc(w[0])}</b>`} <span class="small">${esc(w[1])}</span></span><span class="mean">${ART.pic(w[0]) ? `<em aria-hidden="true">${ART.pic(w[0])}</em>` : ''}<span>${esc(w[3])}<small>${esc(w[2])}</small></span></span><i class="${learned(w[0]) ? 'on' : ''}" title="${learned(w[0]) ? 'Learned' : 'Not learned yet'}"></i></div>`).join('');
+const wordRows = a => a.map(w => `<div>${say(w[0])}<span>${memory(w[0]) || w[4] > 1 ? `<button class="wd" data-act="info" data-k="${esc(w[0])}" aria-label="${esc(w[0])}: ${[w[4] > 1 && 'cách viết', memory(w[0]) && 'bộ thủ, cách nhớ, ví dụ'].filter(Boolean).join(', ')}"><b lang="zh">${esc(w[0])}</b></button>` : `<b lang="zh">${esc(w[0])}</b>`} <span class="small">${esc(w[1])}</span></span><span class="mean">${ART.pic(w[0]) ? `<em aria-hidden="true">${ART.pic(w[0])}</em>` : ''}<span>${esc(w[3])}<small>${esc(w[2])}</small></span></span><i class="${learned(w[0]) ? 'on' : ''}" title="${learned(w[0]) ? 'Learned' : 'Not learned yet'}"></i></div>`).join('');
 const canWrite = u => u.g && u.words.every(w => learned(w[0]));
 /* one word group: words, measure words, grammar and the paragraph, each in its own frame */
 function frames(u, a, b) {
   const k = level + '/' + u.id, gram = t => GRAMMAR.find(g => g.t === t), open = canWrite(u);
-  return `<section class="fr"><h3>1. Từ vựng</h3><div class="row">${a < b ? btn('learn', k, `Học ${Math.min(10, b - a)} từ`) : ''}${btn('homework', k, a < b ? 'Tôi biết rồi, kiểm tra' : 'Kiểm tra lại', 'ghost')}</div><p class="small">Bấm vào một từ để xem bộ thủ, cách nhớ và ví dụ.</p><div class="words">${wordRows(u.words)}</div></section>
+  return `<section class="fr"><h3>1. Từ vựng</h3><div class="row">${a < b ? btn('learn', k, `Học ${Math.min(10, b - a)} từ`) : ''}${btn('homework', k, a < b ? 'Tôi biết rồi, kiểm tra' : 'Kiểm tra lại', 'ghost')}</div><p class="small">Bấm vào một từ để xem ${level > 1 ? 'cách viết, ' : ''}bộ thủ, cách nhớ và ví dụ.</p><div class="words">${wordRows(u.words)}</div></section>
   <section class="fr"><h3>2. Lượng từ</h3>${u.g.m.map(([h, py, use, zh, zpy, vi]) => `<div class="mw"><span class="mz" lang="zh">${h}</span><div><b>${py}</b> <span class="small">${use}</span><p><span class="zh" lang="zh">${zh}</span></p><p class="small">${zpy}. ${vi[0].toUpperCase() + vi.slice(1)}.</p></div>${say(zh)}</div>`).join('')}</section>
   <section class="fr"><h3>3. Ngữ pháp</h3>${u.g.g.map(([t, pat, use, vi]) => { const g = gram(t); return `<div class="gp"><b lang="zh-Hans">${pat}</b><p>${use}</p><div class="line">${say(g.zh)}<div><p class="zh" lang="zh">${esc(g.zh)}</p><p class="small">${esc(g.py)}<br>${vi}</p></div></div>${btn('gtest', t, isDone('g:' + t) ? 'Đã xong, làm lại' : 'Làm thử một câu', 'ghost')}</div>`; }).join('')}</section>
   <section class="fr"><h3>4. Viết đoạn văn</h3><p class="small">${level > 1 ? 'Dùng từ HSK 1 và ' : 'Dùng '}từ của nhóm 1${u.n ? ` đến nhóm ${u.n + 1}` : ''}. ${open ? '' : `Học xong ${plural(b, 'từ').replace('từs', 'từ')} ở trên để mở bài viết.`}</p><div>${btn('write', k, isDone('p:' + u.id) ? 'Viết lại' : 'Viết đoạn văn', '', !open)}</div></section>${DRILLS[u.id] ? `
@@ -4348,7 +4383,7 @@ function frames(u, a, b) {
 const PAGE = {
   vocab: d => d.units.map(u => { const a = u.words.filter(w => learned(w[0])).length, b = u.words.length;
     if (u.g) return row('v' + level + u.id, u.title, `${a} of ${plural(b, 'word')}${isDone('p:' + u.id) ? ', paragraph done' : ''}`, bar(a, b), () => frames(u, a, b));
-    return row('v' + level + u.id, u.title, `${a} of ${plural(b, 'word')}`, bar(a, b), () => `<div class="row">${a < b ? btn('learn', level + '/' + u.id, `Learn ${Math.min(10, b - a)} words`) : ''}${btn('homework', level + '/' + u.id, a < b ? 'I know these, test me' : 'Test me', 'ghost')}</div>
+    return row('v' + level + u.id, u.title, `${a} of ${plural(b, 'word')}`, bar(a, b), () => `<div class="row">${a < b ? btn('learn', level + '/' + u.id, `Learn ${Math.min(10, b - a)} words`) : ''}${btn('homework', level + '/' + u.id, a < b ? 'I know these, test me' : 'Test me', 'ghost')}</div>${level > 1 ? '<p class="small">Bấm vào một từ để xem cách viết.</p>' : ''}
       <div class="words">${wordRows(u.words)}</div>`); }).join(''),
   grammar: d => d.grammar.map((g, i, a) => (g.c === a[i - 1]?.c && i ? '' : `<h2 class="gh">${esc(g.c || 'Added by you')}</h2>`) + row('g' + g.t, g.t, esc(g.pat), isDone('g:' + g.t) ? tick : '<span></span>', () => `<p>${esc(g.use)}</p><div class="line">${say(g.zh)}<div><p class="zh" lang="zh">${esc(g.zh)}</p><p class="small">${esc(g.py)}<br>${esc(g.en)}</p></div></div><div>${btn('gtest', g.t, g.q ? 'Try one question' : 'Mark as learned')}</div>`)).join(''),
   use: d => d.use.map(x => `<button class="card" data-act="ex" data-k="${esc(x.id)}">${ART.scene(x.id)}<span><b lang="zh-Hans">${esc(x.title)}</b><span class="small">${esc(x.goal || plural(x.lines.length, 'line'))}</span></span>${isDone('x:' + x.id) ? tick : ''}</button>`).join(''),
@@ -4380,23 +4415,25 @@ const thenWrite = k => k && canWrite(unitOf(k)) && !isDone('p:' + unitOf(k).id) 
 const unitOf = k => { const [l, id] = k.split('/'); return { l: +l, ...D[l].units.find(u => u.id === id) }; };
 
 /* flashcards */
-function cards(q, k) { R = { mode: 'cards', k, q, i: 0, n: new Set(q.map(w => w[0])).size, seen: new Set(), shown: false }; preload(q.flatMap(w => [w[0], EXAMPLES[w[0]]?.[0]])); card(); }
+function cards(q, k) { R = { mode: 'cards', k, q, i: 0, n: new Set(q.map(w => w[0])).size, seen: new Set(), shown: false }; preload(q.flatMap(w => [w[0], EXAMPLES[w[0]]?.[0]])); STROKES.preload(q.slice(0, 10).filter(w => w[4] > 1).map(w => w[0])); card(); }
 /* radicals, a memory tip for each character, and an example sentence */
 function memory(h) {
   const cs = [...new Set(h)], ex = EXAMPLES[h]; if (!cs.every(c => CHARS[c])) return '';
   return `<div class="mem">${cs.map(c => { const [hv, r, tip] = CHARS[c], [name, sense] = RADICALS[r]; return `<div class="ch"><span class="mz" lang="zh">${c}</span><div><p><b>${hv[0].toUpperCase() + hv.slice(1)}</b> <span class="rad">Bộ <span lang="zh">${r[0]}</span> ${name} (${sense})</span></p><p>${tip}</p></div></div>`; }).join('')}
     ${ex ? `<div class="line exl">${say(ex[0])}<div><p class="zh" lang="zh">${ex[0].replace(h, `<mark>${h}</mark>`)}</p><p class="small">${esc(ex[1])}<br>${ex[2]}</p></div></div>` : ''}</div>`;
 }
+/* words of HSK 2 and 3 write themselves */
+const inkWord = w => w[4] > 1 && STROKES.write($('#player .face .big'), w[0]);
 function info(h) {
   const w = BY.get(h); preload([h, EXAMPLES[h]?.[0]]); R = { mode: 'info' };
-  show(`<div class="top"><button class="btn ghost sm" data-act="close">Close</button></div><div class="face"><div class="big ${h.length > 3 ? 'long' : ''}" lang="zh">${esc(h)}</div><div class="py">${esc(w[1])}</div>${ART.tones(w[1])}<div class="en">${esc(w[3])}</div><p class="small">${esc(w[2])}</p>${say(h)}${memory(h)}</div>`);
+  show(`<div class="top"><button class="btn ghost sm" data-act="close">Close</button></div><div class="face"><div class="big ${h.length > 3 ? 'long' : ''}" lang="zh">${esc(h)}</div><div class="py">${esc(w[1])}</div>${ART.tones(w[1])}<div class="en">${esc(w[3])}</div><p class="small">${esc(w[2])}</p>${say(h)}${memory(h)}</div>`); inkWord(w);
 }
 function card() {
   if (R.i >= R.q.length) return finish('Well done', `${plural(R.n, 'word')} finished. They will come back for review.`, thenWrite(R.k));
   const w = R.q[R.i], fresh = !learned(w[0]) && !R.seen.has(w[0]), open = R.shown || fresh, c = S.cards[w[0]];
   frame(R.i, R.q.length, `<div class="face">${open && ART.pic(w[0]) ? `<div class="pic" aria-hidden="true">${ART.pic(w[0])}</div>` : ''}<div class="big ${w[0].length > 3 ? 'long' : ''}" lang="zh">${esc(w[0])}</div>${open ? `<div class="py">${esc(w[1])}</div>${ART.tones(w[1])}<div class="en">${esc(w[3])}</div><p class="small">${esc(w[2])}</p>${say(w[0])}${memory(w[0])}` : '<p class="small">Say it aloud, then check.</p>'}</div>
     ${open ? `<div class="grades">${['Again', 'Good', 'Easy'].map((g, i) => `<button class="btn ${i === 1 ? '' : 'ghost'}" data-act="grade" data-k="${i}">${g}<small>${span(next(c, i))}</small></button>`).join('')}</div>` : '<button class="btn full" data-act="show">Show answer</button>'}`);
-  if (open) auto(w[0]);
+  if (open) { auto(w[0]); inkWord(w); }
 }
 function grade(g) {
   const w = R.q[R.i]; S.cards[w[0]] = next(S.cards[w[0]], g); R.seen.add(w[0]); touch();
@@ -4630,7 +4667,7 @@ const Mock = MOCK({ S, esc, two, player, save, local, touch, toast, show, close:
 /* ---------- events ---------- */
 const A = {
   ...Mock.actions,
-  close: () => dlg.close(), checkin: () => { touch(); render(); }, review: () => cards(shuffle(due()).slice(0, 40)), learn: k => { const q = unitOf(k).words.filter(w => !learned(w[0])).slice(0, 10); if (q.length) cards(q, k); },
+  close: () => dlg.close(), ink: (k, b) => STROKES.again(b), checkin: () => { touch(); render(); }, review: () => cards(shuffle(due()).slice(0, 40)), learn: k => { const q = unitOf(k).words.filter(w => !learned(w[0])).slice(0, 10); if (q.length) cards(q, k); },
   write, wcheck: () => { R.seen = true; touch(); writing(); }, wagain: () => { R.seen = false; R.ai?.abort(); R.fix = ''; writing(); }, wfix: fix, wdone: () => { markDone('p:' + R.u.id); touch(); dlg.close(); toast('Đã lưu bài viết'); },
   slow: v => { setPref('slow', !!v); quiz(); }, exam: v => { setPref('exam', !!v); player.pause(); quiz(); },
   homework, info, ex: openEx, show: () => { R.shown = true; card(); }, grade: k => grade(+k), pick: k => pick(+k), nextq: () => { speak.at = null; player.pause(); R.i++; R.picked = null; quiz(); }, toq: quiz,
@@ -4645,7 +4682,7 @@ const A = {
 };
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-say]'); if (s) return s.dataset.aud ? playClip(s.dataset.aud, s.dataset.say) : speak(s.dataset.say);
-  const b = e.target.closest('[data-act]'); if (b && !b.disabled) A[b.dataset.act](b.dataset.k);
+  const b = e.target.closest('[data-act]'); if (b && !b.disabled) A[b.dataset.act](b.dataset.k, b);
 });
 document.addEventListener('toggle', e => {                    // one open row at a time keeps the page short
   const d = e.target; if (!d.matches?.('details.r')) return;
